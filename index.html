@@ -42,7 +42,7 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink">
 
@@ -119,13 +119,11 @@
   <!-- Filtros por Subcategoría, Orden y Disponibilidad -->
   <section class="max-w-6xl mx-auto px-4 pt-4 pb-3" aria-label="Filtros y ordenamiento">
     <div class="flex flex-col gap-3">
-      <!-- Carrusel horizontal de categorías con degradado indicador en móvil -->
       <div class="relative overflow-hidden">
         <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pr-8"></div>
         <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-pastel-cream to-transparent md:hidden"></div>
       </div>
 
-      <!-- Barra secundaria: Disponibilidad, Ordenar y Contador -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap items-center gap-4">
           <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
@@ -154,14 +152,12 @@
   <main class="max-w-6xl mx-auto px-4 py-3 pb-24">
     <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
 
-    <!-- Botón Cargar Más -->
     <div id="loadMoreContainer" class="hidden mt-8 text-center">
       <button type="button" id="loadMoreBtn" class="px-6 py-2.5 rounded-full bg-white border border-pink-200 text-pink-700 font-display font-bold text-sm hover:bg-pastel-pink transition shadow-2xs cursor-pointer">
         Mostrar más productos
       </button>
     </div>
 
-    <!-- Estado Vacío -->
     <div id="emptyState" class="hidden text-center py-16">
       <p class="text-lg font-display font-bold text-gray-600">No encontramos modelos con ese filtro</p>
       <p class="text-sm text-gray-500 mt-1">Intenta buscar otro nombre o limpia los filtros activos.</p>
@@ -171,7 +167,7 @@
     </div>
   </main>
 
-  <!-- Barra Flotante de Pedido (visible cuando hay productos en lista) -->
+  <!-- Barra Flotante de Pedido -->
   <div id="floatingCartBar" class="hidden fixed bottom-4 inset-x-4 z-30 max-w-xl mx-auto bg-white/95 backdrop-blur-md border border-emerald-200 shadow-lg rounded-2xl px-4 py-3 flex items-center justify-between gap-3 animate-modal">
     <div class="min-w-0">
       <p class="text-xs font-bold text-gray-800 truncate" id="floatingCartSummary">0 productos en tu lista</p>
@@ -193,7 +189,7 @@
       <div class="bg-pastel-sky/50 aspect-square max-h-72 sm:max-h-80 w-full flex items-center justify-center overflow-hidden relative">
         <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
         <span id="modalBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-xs"></span>
-        <button type="button" id="modalShareBtn" aria-label="Copiar enlace del producto" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1">
+        <button type="button" id="modalShareBtn" aria-label="Copiar enlace del producto" class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1">
           🔗 Compartir
         </button>
       </div>
@@ -242,7 +238,7 @@
           <span id="cartModalTotal" class="text-lg font-display font-bold text-emerald-700">$0</span>
         </div>
         <p id="cartConsultNote" class="hidden text-[11px] text-amber-700 mb-3">
-          * Algunos artículos tienen precio por consultar; te confirmaremos su valor por WhatsApp.
+          - Algunos artículos tienen precio por consultar; te confirmaremos su valor por WhatsApp.
         </p>
         <div class="flex items-center gap-2">
           <button type="button" id="clearCartBtn" class="px-4 py-3 rounded-2xl text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition cursor-pointer">
@@ -309,7 +305,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="productos.js"></script>
-  <script src="app.js"></script>
+  <script src="productos.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
