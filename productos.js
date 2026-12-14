@@ -4,7 +4,7 @@
 const TIENDA_CONFIG = {
   whatsappNumero: "573006730679", // Reemplaza con tu número real (ej: 573101234567)
   nombreTienda: "Metoo Baby",
-  adminPin: "1234" // Cambia esta clave para proteger tu pestaña Admin
+  adminPin: "2004." // Cambia esta clave para proteger tu pestaña Admin
 };
 
 // =========================================================
