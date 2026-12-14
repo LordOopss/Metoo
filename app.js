@@ -1,11 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Referencias Catálogo
+  // Referencias Catálogo y Secciones
   const productsGrid = document.getElementById("productsGrid");
   const emptyState = document.getElementById("emptyState");
   const resultsCounter = document.getElementById("resultsCounter");
   const searchInput = document.getElementById("searchInput");
-  const categoryButtons = document.querySelectorAll(".filter-btn");
+  const categoryFilters = document.getElementById("categoryFilters");
   const availableOnlyToggle = document.getElementById("availableOnlyToggle");
+  const sectionTabs = document.querySelectorAll(".section-tab");
 
   // Referencias Modal Producto
   const modal = document.getElementById("productModal");
@@ -35,7 +36,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const downloadProductsBtn = document.getElementById("downloadProductsBtn");
   const resetPreviewBtn = document.getElementById("resetPreviewBtn");
 
+  const SECCIONES_CONFIG = {
+    munecas: [
+      "Todos",
+      "30 cm • Silicona",
+      "33 cm • Funcional",
+      "46 cm • Vinilo",
+      "56 cm • Vinilo",
+      "56 cm • Interactivas"
+    ],
+    jugueteria: [
+      "Todos",
+      "Casas y Playsets",
+      "Muñecas de Moda",
+      "Muñecas Sorpresa",
+      "Bebés y Cuidado",
+      "Mascotas Interactivas",
+      "Vehículos y Pistas",
+      "Montables y Vehículos",
+      "Educativos y Bebés",
+      "Belleza y Accesorios",
+      "Cocinas y Hogar",
+      "Figuras y Acción",
+      "Peluches y Bebés",
+      "Construcción y Bloques",
+      "Masas y Manualidades",
+      "Aire Libre y Agua",
+      "Juegos de Mesa y Destreza"
+    ]
+  };
+
   // Estado
+  let currentSection = "munecas";
   let currentCategory = "Todos";
   let searchQuery = "";
   let onlyAvailable = false;
@@ -66,6 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
   `)}`;
 
   const formatCOP = (valor) => {
+    if (!valor || valor <= 0) return "Consultar precio";
     return new Intl.NumberFormat("es-CO", {
       style: "currency",
       currency: "COP",
@@ -76,26 +109,57 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildWhatsappUrl = (producto) => {
     const precioTexto = formatCOP(producto.precio);
     const mensaje = producto.disponible
-      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este modelo:\n\n• *Producto:* ${producto.nombre}\n• *Detalles:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
-      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este modelo agotado en el catálogo:\n\n• *Producto:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
+      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este producto:\n\n• *Producto:* ${producto.nombre}\n• *Detalles:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
+      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este producto agotado en el catálogo:\n\n• *Producto:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
 
+  const renderCategoryButtons = () => {
+    const categorias = SECCIONES_CONFIG[currentSection] || ["Todos"];
+    const totalEnSeccion = PRODUCTOS.filter((p) => p.seccion === currentSection).length;
+
+    categoryFilters.innerHTML = "";
+    categorias.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.category = cat;
+      btn.className = `filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition cursor-pointer ${
+        currentCategory === cat ? "active" : ""
+      }`;
+      btn.textContent = cat === "Todos" ? `Todos (${totalEnSeccion})` : cat;
+
+      btn.addEventListener("click", () => {
+        categoryFilters.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = cat;
+        renderProducts();
+      });
+
+      categoryFilters.appendChild(btn);
+    });
+  };
+
   // Renderizar Grilla Principal
   const renderProducts = () => {
-    const filtered = PRODUCTOS.filter((item) => {
+    const sectionProducts = PRODUCTOS.filter((item) => item.seccion === currentSection);
+
+    const filtered = sectionProducts.filter((item) => {
       const matchesCategory = currentCategory === "Todos" || item.categoria === currentCategory;
       const matchesSearch =
+        !searchQuery ||
         item.nombre.toLowerCase().includes(searchQuery) ||
         item.codigo.toLowerCase().includes(searchQuery) ||
-        item.descripcion.toLowerCase().includes(searchQuery);
+        item.categoria.toLowerCase().includes(searchQuery) ||
+        item.descripcion.toLowerCase().includes(searchQuery) ||
+        item.especificaciones.toLowerCase().includes(searchQuery);
       const matchesAvailability = !onlyAvailable || item.disponible;
 
       return matchesCategory && matchesSearch && matchesAvailability;
     });
 
-    resultsCounter.textContent = `Mostrando ${filtered.length} de ${PRODUCTOS.length} modelos`;
+    const nombreSeccion = currentSection === "munecas" ? "Muñecas" : "Juguetería";
+    resultsCounter.textContent = `Sección ${nombreSeccion} • Mostrando ${filtered.length} de ${sectionProducts.length} productos`;
     productsGrid.innerHTML = "";
 
     if (filtered.length === 0) {
@@ -189,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // =========================================================
-  // LÓGICA DEL PANEL ADMINISTRADOR (CORREGIDA)
+  // LÓGICA DEL PANEL ADMINISTRADOR
   // =========================================================
   const openAdmin = (e) => {
     if (e) e.preventDefault();
@@ -234,9 +298,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const filtered = PRODUCTOS.filter(
       (p) =>
+        !adminSearchQuery ||
         p.nombre.toLowerCase().includes(adminSearchQuery) ||
         p.codigo.toLowerCase().includes(adminSearchQuery) ||
-        p.categoria.toLowerCase().includes(adminSearchQuery)
+        p.categoria.toLowerCase().includes(adminSearchQuery) ||
+        p.seccion.toLowerCase().includes(adminSearchQuery)
     );
 
     adminListContainer.innerHTML = "";
@@ -244,13 +310,14 @@ document.addEventListener("DOMContentLoaded", () => {
     filtered.forEach((producto) => {
       const row = document.createElement("div");
       row.className = "py-2.5 flex items-center justify-between gap-3";
+      const etiquetaSeccion = producto.seccion === "munecas" ? "Muñecas" : "Juguetería";
 
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
           <img src="${producto.imagen}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
           <div class="truncate">
             <p class="font-bold text-sm text-gray-800 truncate">${producto.nombre}</p>
-            <p class="text-xs text-gray-500">${formatCOP(producto.precio)} • ${producto.categoria}</p>
+            <p class="text-xs text-gray-500">${formatCOP(producto.precio)} • ${etiquetaSeccion} • ${producto.categoria}</p>
           </div>
         </div>
 
@@ -285,6 +352,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // Descargar archivo productos.js actualizado con todos los cambios
   const downloadUpdatedFile = () => {
     const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
+    const jugueteriaExport = PRODUCTOS.filter((p) => p.seccion === "jugueteria").map((p) => ({
+      codigo: p.codigo,
+      nombre: p.nombre,
+      categoria: p.categoria,
+      precio: p.precio,
+      imagen: p.imagen,
+      descripcion: p.descripcion,
+      especificaciones: p.especificaciones
+    }));
 
     const fileContent = `// =========================================================
 // 1. CONFIGURACIÓN GENERAL DE LA TIENDA
@@ -301,11 +377,10 @@ const TIENDA_CONFIG = {
 const MODELOS_AGOTADOS = ${JSON.stringify(agotadosIds)};
 
 // =========================================================
-// 3. GENERACIÓN AUTOMÁTICA DE LOS 156 MODELOS DEL CATÁLOGO
+// 3. CATÁLOGO COMPLETO: SECCIÓN MUÑECAS + SECCIÓN JUGUETERÍA
 // =========================================================
 const PRODUCTOS = [];
 
-// A) Modelos 001 al 132 (Bebés Reborn y Silicona)
 for (let i = 1; i <= 132; i++) {
   const num = String(i).padStart(3, "0");
   let categoria = "";
@@ -342,6 +417,7 @@ for (let i = 1; i <= 132; i++) {
 
   PRODUCTOS.push({
     id: i,
+    seccion: "munecas",
     codigo: num,
     nombre: \`Bebé Reborn Modelo #\${num}\`,
     categoria: categoria,
@@ -353,13 +429,13 @@ for (let i = 1; i <= 132; i++) {
   });
 }
 
-// B) Modelos 133 al 156 (Muñecas Interactivas - Referencia_01 a Referencia_24)
 for (let j = 1; j <= 24; j++) {
   const idReal = 132 + j;
   const refNum = String(j).padStart(2, "0");
 
   PRODUCTOS.push({
     id: idReal,
+    seccion: "munecas",
     codigo: \`REF-\${refNum}\`,
     nombre: \`Muñeca Interactiva Ref. #\${refNum}\`,
     categoria: "56 cm • Interactivas",
@@ -370,6 +446,24 @@ for (let j = 1; j <= 24; j++) {
     especificaciones: "56 cm aprox. • Vinilo • Cabello sintético • Llora, ríe y habla en español"
   });
 }
+
+const JUGUETERIA_ITEMS = ${JSON.stringify(jugueteriaExport, null, 2)};
+
+JUGUETERIA_ITEMS.forEach((item, idx) => {
+  const idReal = 156 + idx + 1;
+  PRODUCTOS.push({
+    id: idReal,
+    seccion: "jugueteria",
+    codigo: item.codigo,
+    nombre: item.nombre,
+    categoria: item.categoria,
+    precio: item.precio,
+    disponible: !MODELOS_AGOTADOS.includes(idReal),
+    imagen: item.imagen,
+    descripcion: item.descripcion,
+    especificaciones: item.especificaciones
+  });
+});
 `;
 
     const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
@@ -384,18 +478,20 @@ for (let j = 1; j <= 24; j++) {
   };
 
   // Eventos Generales
+  sectionTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      sectionTabs.forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      currentSection = tab.dataset.section;
+      currentCategory = "Todos";
+      renderCategoryButtons();
+      renderProducts();
+    });
+  });
+
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value.toLowerCase().trim();
     renderProducts();
-  });
-
-  categoryButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      categoryButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentCategory = btn.dataset.category;
-      renderProducts();
-    });
   });
 
   availableOnlyToggle.addEventListener("change", (e) => {
@@ -440,5 +536,6 @@ for (let j = 1; j <= 24; j++) {
     }
   });
 
+  renderCategoryButtons();
   renderProducts();
 });
