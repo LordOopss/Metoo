@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const supabaseClient =
     window.supabase && SUPABASE_URL.startsWith("http")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: true } })
       : null;
 
   // Referencias Catálogo y Secciones
@@ -65,6 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const adminLoginView = document.getElementById("adminLoginView");
   const adminDashboardView = document.getElementById("adminDashboardView");
   const adminPinInput = document.getElementById("adminPinInput");
+  const adminEmail = document.getElementById("adminEmail");
   const adminPinError = document.getElementById("adminPinError");
   const adminLoginBtn = document.getElementById("adminLoginBtn");
   const adminSearchInput = document.getElementById("adminSearchInput");
@@ -201,19 +202,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  // Cargar caché local de agotados
-  try {
-    const savedOutOfStock = localStorage.getItem("metoo_agotados_v2");
-    if (savedOutOfStock) {
-      const ids = JSON.parse(savedOutOfStock);
-      if (Array.isArray(ids)) {
-        aplicarAgotadosDesdeIds(ids);
-      }
-    }
-  } catch (e) {
-    localStorage.removeItem("metoo_agotados_v2");
-  }
-
+  const CACHE = "metoo_stock_v3";
+  let snapshot = null, request = null, draft = new Set(), baseVersion = null, saving = false;
+  let lastAttempt = 0;
+  try { snapshot = JSON.parse(localStorage.getItem(CACHE)); } catch {}
+  if (!snapshot || !Array.isArray(snapshot.ids) || !Number.isInteger(snapshot.version)) snapshot = null;
+  if (snapshot) aplicarAgotadosDesdeIds(snapshot.ids);
+  const status = document.getElementById("stockStatus");
+  const updateStatus = () => { status.textContent = snapshot && Date.now() - snapshot.at < 900000 ? "Disponibilidad sujeta a confirmación por WhatsApp." : "Disponibilidad pendiente de actualización. Confirma por WhatsApp."; };
+  const acceptStock = (data) => {
+    snapshot = { ids: data.agotados_ids, version: data.version, at: Date.now() };
+    try { localStorage.setItem(CACHE, JSON.stringify(snapshot)); } catch {}
+    aplicarAgotadosDesdeIds(snapshot.ids);
+    updateStatus(); renderProducts(false); updateCartUI();
+  };
   // Cargar lista de pedido guardada
   try {
     const savedCart = localStorage.getItem("metoo_cart_v1");
@@ -231,42 +233,30 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("metoo_cart_v1", JSON.stringify(cart));
   };
 
-  const cargarEstadoRemoto = async () => {
-    if (!supabaseClient) return;
-    try {
-      const { data, error } = await supabaseClient
-        .from("store_state")
-        .select("agotados_ids")
-        .eq("id", STORE_ROW_ID)
-        .single();
-
-      if (!error && data && Array.isArray(data.agotados_ids)) {
-        aplicarAgotadosDesdeIds(data.agotados_ids);
-        localStorage.setItem("metoo_agotados_v2", JSON.stringify(data.agotados_ids));
-        renderProducts(false);
-        updateCartUI();
-        if (isAdminAuthenticated) renderAdminList();
-      }
-    } catch (err) {
-      console.warn("No se pudo sincronizar con Supabase, usando caché local:", err);
-    }
+  const cargarEstadoRemoto = async (force = false) => {
+    if (request) return request;
+    if (!force && snapshot && Date.now() - snapshot.at < 900000) { updateStatus(); return true; }
+    if (!supabaseClient || (!force && Date.now() - lastAttempt < 60000)) return false;
+    lastAttempt = Date.now();
+    request = (async () => {
+      try {
+        const {data,error} = await supabaseClient.from("store_state").select("agotados_ids,version").eq("id",STORE_ROW_ID).single();
+        if (error || !Array.isArray(data?.agotados_ids)) throw error || new Error("Inventario inválido");
+        acceptStock(data); return true;
+      } catch { status.textContent = "Inventario no actualizado. Confirma por WhatsApp."; return false; }
+    })();
+    try { return await request; } finally { request = null; }
   };
-
-  const guardarAgotadosRemoto = async (agotadosIds) => {
-    localStorage.setItem("metoo_agotados_v2", JSON.stringify(agotadosIds));
-    if (!supabaseClient) return;
-
-    const { error } = await supabaseClient
-      .from("store_state")
-      .update({
-        agotados_ids: agotadosIds,
-        updated_at: new Date().toISOString()
-      })
-      .eq("id", STORE_ROW_ID);
-
-    if (error) {
-      console.error("Error guardando en Supabase:", error);
-    }
+  const guardarAgotadosRemoto = async () => {
+    if (!isAdminAuthenticated || saving || baseVersion === null) return;
+    saving = true; renderAdminList();
+    try {
+      const {data,error} = await supabaseClient.rpc("metoo_save_stock", {p_ids: [...draft].sort((a,b)=>a-b), p_version: baseVersion});
+      if (error || !data) throw error || new Error("Conflicto");
+      acceptStock(data); baseVersion = data.version; draft = new Set(data.agotados_ids.map(Number));
+      showToast("Inventario guardado correctamente");
+    } catch { showToast("No se guardó. Si hay conflicto, descarta y recarga el inventario."); }
+    finally { saving = false; renderAdminList(); }
   };
 
   const PLACEHOLDER_IMG = `data:image/svg+xml;utf8,${encodeURIComponent(`
@@ -782,22 +772,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lastFocusedElement) lastFocusedElement.focus();
   };
 
-  const verifyAdminPin = () => {
-    const entered = adminPinInput.value.trim();
-    if (entered === String(TIENDA_CONFIG.adminPin)) {
+  const verifyAdminPin = async () => {
+    if (!supabaseClient || adminLoginBtn.disabled) return;
+    adminLoginBtn.disabled = true;
+    try {
+      const {data,error} = await supabaseClient.auth.signInWithPassword({email: adminEmail.value.trim(), password: adminPinInput.value});
+      if (error || !["d870e14c-f552-4811-9130-b5e274fe4437", "0102ecae-fb7d-45f8-9d0d-0722c46999db"].includes(data?.user?.id)) throw new Error("Acceso denegado");
+      if (!await cargarEstadoRemoto(true)) throw new Error("Inventario no disponible");
+      draft = new Set(snapshot.ids.map(Number)); baseVersion = snapshot.version;
       isAdminAuthenticated = true;
-      adminPinError.classList.add("hidden");
-      adminLoginView.style.display = "none";
-      adminDashboardView.style.display = "flex";
-      renderAdminList();
-      adminSearchInput.focus();
-    } else {
-      adminPinError.classList.remove("hidden");
-    }
+      adminPinError.classList.add("hidden"); adminLoginView.style.display = "none"; adminDashboardView.style.display = "flex";
+      renderAdminList(); adminSearchInput.focus();
+    } catch { await supabaseClient.auth.signOut().catch(()=>{}); adminPinError.classList.remove("hidden"); }
+    finally { adminPinInput.value = ""; adminLoginBtn.disabled = false; }
   };
 
   const renderAdminList = () => {
-    const disponiblesCount = PRODUCTOS.filter((p) => p.disponible).length;
+    const disponiblesCount = PRODUCTOS.filter((p) => !draft.has(Number(p.id))).length;
     const agotadosCount = PRODUCTOS.length - disponiblesCount;
     adminStats.textContent = `Disp: ${disponiblesCount} | Agot: ${agotadosCount}`;
 
@@ -834,26 +825,31 @@ document.addEventListener("DOMContentLoaded", () => {
         <button type="button" data-id="${producto.id}"
           aria-label="Cambiar disponibilidad de ${safeName}"
           class="toggle-stock-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-            producto.disponible
+            !draft.has(Number(producto.id))
               ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
               : "bg-rose-100 text-rose-800 hover:bg-rose-200"
           }">
-          ${producto.disponible ? "✓ Disponible" : "✕ Agotado"}
+          ${!draft.has(Number(producto.id)) ? "✓ Disponible" : "✕ Agotado"}
         </button>
       `;
 
       const toggleBtn = row.querySelector(".toggle-stock-btn");
       toggleBtn.addEventListener("click", () => {
-        producto.disponible = !producto.disponible;
-        const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
+        if (saving) return;
+        const id = Number(producto.id);
+        if (draft.has(id)) draft.delete(id); else draft.add(id);
         renderAdminList();
-        renderProducts(false);
-        guardarAgotadosRemoto(agotadosIds);
       });
 
       fragment.appendChild(row);
     });
 
+    const published = new Set((snapshot?.ids || []).map(Number));
+    const changes = [...new Set([...published,...draft])].filter(id=>published.has(id)!==draft.has(id)).length;
+    adminStats.textContent += ` | Pendientes: ${changes}`;
+    document.getElementById("saveStockBtn").disabled = saving || !changes;
+    document.getElementById("resetPreviewBtn").disabled = saving;
+    document.getElementById("logoutBtn").disabled = saving;
     adminListContainer.innerHTML = "";
     adminListContainer.appendChild(fragment);
   };
@@ -876,8 +872,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================================
 const TIENDA_CONFIG = {
   whatsappNumero: "${TIENDA_CONFIG.whatsappNumero}",
-  nombreTienda: "${TIENDA_CONFIG.nombreTienda}",
-  adminPin: "${TIENDA_CONFIG.adminPin}"
+  nombreTienda: "${TIENDA_CONFIG.nombreTienda}"
 };
 
 // =========================================================
@@ -1108,12 +1103,18 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   });
 
   downloadProductsBtn.addEventListener("click", downloadUpdatedFile);
-  resetPreviewBtn.addEventListener("click", () => {
-    localStorage.removeItem("metoo_agotados_v2");
-    aplicarAgotadosDesdeIds(MODELOS_AGOTADOS);
-    renderAdminList();
-    renderProducts(false);
-    guardarAgotadosRemoto(MODELOS_AGOTADOS);
+  document.getElementById("saveStockBtn").addEventListener("click", guardarAgotadosRemoto);
+  document.getElementById("refreshStockBtn").addEventListener("click", () => { cargarEstadoRemoto(false); });
+  resetPreviewBtn.addEventListener("click", async () => {
+    if (saving || !confirm("¿Descartar borrador y recargar inventario?")) return;
+    saving = true; renderAdminList();
+    try { if (await cargarEstadoRemoto(true)) { draft = new Set(snapshot.ids.map(Number)); baseVersion = snapshot.version; } }
+    finally { saving = false; renderAdminList(); }
+  });
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    if (saving || !confirm("¿Cerrar sesión? Los cambios sin guardar se perderán.")) return;
+    await supabaseClient.auth.signOut(); isAdminAuthenticated = false; draft.clear(); baseVersion = null;
+    adminDashboardView.style.display = "none"; adminLoginView.style.display = "flex";
   });
 
   document.addEventListener("keydown", (e) => {
@@ -1129,5 +1130,6 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   renderCategoryButtons();
   renderProducts(true);
   updateCartUI();
+  updateStatus();
   cargarEstadoRemoto();
 });

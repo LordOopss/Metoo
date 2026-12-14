@@ -3,14 +3,13 @@
 // =========================================================
 const TIENDA_CONFIG = {
   whatsappNumero: "573006730679",
-  nombreTienda: "Metoo Baby",
-  adminPin: "2004.."
+  nombreTienda: "Metoo Baby"
 };
 
 // =========================================================
 // 2. LISTA DE IDs AGOTADOS (Se actualiza desde Admin)
 // =========================================================
-const MODELOS_AGOTADOS = [];
+const MODELOS_AGOTADOS = [23,26];
 
 // =========================================================
 // 3. CATÁLOGO COMPLETO: SECCIÓN MUÑECAS + SECCIÓN JUGUETERÍA

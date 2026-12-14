@@ -267,12 +267,13 @@
 
       <div id="adminLoginView" class="p-8 text-center flex flex-col items-center justify-center">
         <div class="w-12 h-12 rounded-full bg-pastel-pink text-pink-600 flex items-center justify-center text-xl mb-3" aria-hidden="true">🔒</div>
-        <h3 class="font-display font-bold text-lg text-gray-800">Acceso solo para administradora</h3>
-        <p class="text-xs text-gray-600 mt-1 mb-4">Ingresa tu clave para gestionar el stock</p>
+        <h3 class="font-display font-bold text-lg text-gray-800">Acceso administrativo</h3>
+        <p class="text-xs text-gray-600 mt-1 mb-4">Ingresa tu correo y contraseña para gestionar el stock</p>
+        <input id="adminEmail" type="email" autocomplete="username" placeholder="Correo electrónico" class="w-56 px-4 py-2 rounded-xl border mb-3" />
         <label for="adminPinInput" class="sr-only">Clave de acceso</label>
-        <input type="password" id="adminPinInput" placeholder="Clave de acceso"
+        <input type="password" id="adminPinInput" placeholder="Contraseña" autocomplete="current-password"
                class="w-56 text-center px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark text-sm mb-3" />
-        <p id="adminPinError" role="alert" class="text-xs text-red-600 font-semibold hidden mb-3">Clave incorrecta</p>
+        <p id="adminPinError" role="alert" class="text-xs text-red-600 font-semibold hidden mb-3">No se pudo iniciar sesión o cargar el inventario</p>
         <button type="button" id="adminLoginBtn" class="px-6 py-2.5 rounded-xl bg-pastel-pinkDark text-white font-bold text-sm hover:opacity-90 transition cursor-pointer">
           Entrar al Panel
         </button>
@@ -285,7 +286,7 @@
                  class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark" />
           <div class="flex items-center gap-3">
             <span class="text-xs font-bold text-gray-700" id="adminStats"></span>
-            <button type="button" id="resetPreviewBtn" class="text-xs text-pink-700 underline hover:text-pink-900 cursor-pointer">Restaurar</button>
+            <button type="button" id="resetPreviewBtn" class="text-xs text-pink-700 underline hover:text-pink-900 cursor-pointer">Descartar y recargar</button>
           </div>
         </div>
 
@@ -293,8 +294,10 @@
 
         <div class="p-4 border-t border-gray-100 bg-pastel-cream flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-[11px] text-gray-600 leading-tight">
-            Los cambios de stock se sincronizan en vivo con Supabase. Solo necesitas descargar <code>productos.js</code> si cambias precios, nombres o agregas productos nuevos.
+            Los cambios se publican únicamente al guardar.
           </p>
+          <button id="saveStockBtn" type="button" class="px-4 py-2 rounded-xl bg-pink-700 text-white disabled:opacity-50">Guardar cambios</button>
+          <button id="logoutBtn" type="button" class="px-3 py-2 border rounded-xl">Cerrar sesión</button>
           <button type="button" id="downloadProductsBtn" class="w-full sm:w-auto whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
             ⬇️ Descargar productos.js
           </button>
@@ -304,8 +307,9 @@
     </div>
   </div>
 
+  <div class="text-center text-xs p-3"><span id="stockStatus" role="status"></span> <button id="refreshStockBtn" type="button" class="underline">Comprobar disponibilidad</button></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="productos.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="productos.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
