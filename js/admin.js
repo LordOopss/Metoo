@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Descargar archivo productos.js actualizado con todos los cambios
   const downloadUpdatedFile = () => {
     const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
-    const fileContent = `const TIENDA_CONFIG = ${JSON.stringify(TIENDA_CONFIG, null, 2)};\nconst MODELOS_AGOTADOS = ${JSON.stringify(agotadosIds)};\nconst PRODUCTOS = ${JSON.stringify(PRODUCTOS, null, 2)};\n`;
+    const fileContent = `const TIENDA_CONFIG = ${JSON.stringify(TIENDA_CONFIG, null, 2)};\nconst MODELOS_AGOTADOS = ${JSON.stringify(agotadosIds)};\nconst METOO_LAST_ID = ${Math.max(typeof METOO_LAST_ID === "number" ? METOO_LAST_ID : 0, ...PRODUCTOS.map(p => p.id), 0)};\nconst PRODUCTOS = ${JSON.stringify(PRODUCTOS, null, 2)};\n`;
 
     const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);

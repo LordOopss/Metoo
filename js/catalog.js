@@ -89,6 +89,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ]
   };
 
+  for (const p of PRODUCTOS) {
+    const cats = SECCIONES_CONFIG[p.seccion];
+    if (cats && !cats.includes(p.categoria)) cats.push(p.categoria);
+  }
+
   // Estado de la aplicación
   const PAGE_SIZE = 24;
   let visibleLimit = PAGE_SIZE;
