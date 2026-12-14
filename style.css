@@ -8,12 +8,12 @@
 
 .section-tab {
   background-color: #fdf2f8;
-  color: #6b7280;
+  color: #4b5563;
 }
 
 .section-tab:hover {
   background-color: #fce7f3;
-  color: #db2777;
+  color: #be185d;
 }
 
 .section-tab.active {
@@ -24,13 +24,13 @@
 
 .filter-btn {
   background-color: #ffffff;
-  color: #6b7280;
+  color: #4b5563;
   border: 1px solid #fce7f3;
 }
 
 .filter-btn:hover {
   background-color: #fdf2f8;
-  color: #db2777;
+  color: #be185d;
 }
 
 .filter-btn.active {
