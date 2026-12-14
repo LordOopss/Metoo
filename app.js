@@ -501,6 +501,52 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  // Navegación horizontal de subcategorías.
+  const categoryPrev = document.getElementById("categoryPrev");
+  const categoryNext = document.getElementById("categoryNext");
+  const updateCategoryArrows = () => {
+    const max = categoryFilters.scrollWidth - categoryFilters.clientWidth;
+    categoryPrev.disabled = categoryFilters.scrollLeft <= 1;
+    categoryNext.disabled = categoryFilters.scrollLeft >= max - 1;
+  };
+  const moveCategories = (direction) => categoryFilters.scrollBy({
+    left: direction * Math.max(120, categoryFilters.clientWidth * 0.8), behavior: "smooth"
+  });
+  categoryPrev.addEventListener("click", () => moveCategories(-1));
+  categoryNext.addEventListener("click", () => moveCategories(1));
+  categoryFilters.addEventListener("scroll", updateCategoryArrows, { passive: true });
+  new ResizeObserver(updateCategoryArrows).observe(categoryFilters);
+  let drag = null;
+  let suppressCategoryClick = false;
+  categoryFilters.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    suppressCategoryClick = false;
+    drag = { id: e.pointerId, x: e.clientX, left: categoryFilters.scrollLeft, moved: false };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const delta = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(delta) < 6) return;
+    drag.moved = true;
+    categoryFilters.classList.add("dragging");
+    categoryFilters.scrollLeft = drag.left - delta;
+    e.preventDefault();
+  }, { passive: false });
+  const endCategoryDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    suppressCategoryClick = drag.moved;
+    drag = null;
+    categoryFilters.classList.remove("dragging");
+  };
+  window.addEventListener("pointerup", endCategoryDrag);
+  window.addEventListener("pointercancel", endCategoryDrag);
+  window.addEventListener("blur", () => { drag = null; categoryFilters.classList.remove("dragging"); });
+  categoryFilters.addEventListener("click", (e) => {
+    if (suppressCategoryClick && e.detail !== 0) {
+      e.preventDefault(); e.stopImmediatePropagation(); suppressCategoryClick = false;
+    }
+  }, true);
+
   const renderCategoryButtons = () => {
     const categorias = SECCIONES_CONFIG[currentSection] || ["Todos"];
     const totalEnSeccion = PRODUCTOS.filter((p) => p.seccion === currentSection).length;
@@ -531,6 +577,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       categoryFilters.appendChild(btn);
     });
+    categoryFilters.scrollLeft = 0;
+    requestAnimationFrame(updateCategoryArrows);
   };
 
   const sortProducts = (list) => {
