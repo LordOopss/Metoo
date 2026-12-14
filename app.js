@@ -1,4 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Configuración Supabase
+  const SUPABASE_URL = "https://vyvchldlijadjivhfvft.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_j_KJkzyw041wRUsTPvvf5w_CXjl7O5w";
+  const STORE_ROW_ID = "metoo_baby";
+
+  const supabaseClient =
+    window.supabase && SUPABASE_URL.startsWith("http")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
   // Referencias Catálogo y Secciones
   const productsGrid = document.getElementById("productsGrid");
   const emptyState = document.getElementById("emptyState");
@@ -74,20 +84,62 @@ document.addEventListener("DOMContentLoaded", () => {
   let adminSearchQuery = "";
   let isAdminAuthenticated = false;
 
-  // Cargar vista previa local del navegador del administrador
+  const aplicarAgotadosDesdeIds = (ids) => {
+    const setAgotados = new Set(Array.isArray(ids) ? ids.map(Number) : []);
+    PRODUCTOS.forEach((p) => {
+      p.disponible = !setAgotados.has(Number(p.id));
+    });
+  };
+
+  // Cargar caché local primero para respuesta instantánea
   try {
     const savedOutOfStock = localStorage.getItem("metoo_agotados_v2");
     if (savedOutOfStock) {
       const ids = JSON.parse(savedOutOfStock);
       if (Array.isArray(ids)) {
-        PRODUCTOS.forEach((p) => {
-          p.disponible = !ids.includes(p.id);
-        });
+        aplicarAgotadosDesdeIds(ids);
       }
     }
   } catch (e) {
     localStorage.removeItem("metoo_agotados_v2");
   }
+
+  const cargarEstadoRemoto = async () => {
+    if (!supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient
+        .from("store_state")
+        .select("agotados_ids")
+        .eq("id", STORE_ROW_ID)
+        .single();
+
+      if (!error && data && Array.isArray(data.agotados_ids)) {
+        aplicarAgotadosDesdeIds(data.agotados_ids);
+        localStorage.setItem("metoo_agotados_v2", JSON.stringify(data.agotados_ids));
+        renderProducts();
+        if (isAdminAuthenticated) renderAdminList();
+      }
+    } catch (err) {
+      console.warn("No se pudo sincronizar con Supabase, usando caché local:", err);
+    }
+  };
+
+  const guardarAgotadosRemoto = async (agotadosIds) => {
+    localStorage.setItem("metoo_agotados_v2", JSON.stringify(agotadosIds));
+    if (!supabaseClient) return;
+
+    const { error } = await supabaseClient
+      .from("store_state")
+      .update({
+        agotados_ids: agotadosIds,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", STORE_ROW_ID);
+
+    if (error) {
+      console.error("Error guardando en Supabase:", error);
+    }
+  };
 
   const PLACEHOLDER_IMG = `data:image/svg+xml;utf8,${encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
@@ -341,9 +393,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (item) {
           item.disponible = !item.disponible;
           const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
-          localStorage.setItem("metoo_agotados_v2", JSON.stringify(agotadosIds));
           renderAdminList();
           renderProducts();
+          guardarAgotadosRemoto(agotadosIds);
         }
       });
     });
@@ -522,11 +574,10 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   downloadProductsBtn.addEventListener("click", downloadUpdatedFile);
   resetPreviewBtn.addEventListener("click", () => {
     localStorage.removeItem("metoo_agotados_v2");
-    PRODUCTOS.forEach((p) => {
-      p.disponible = !MODELOS_AGOTADOS.includes(p.id);
-    });
+    aplicarAgotadosDesdeIds(MODELOS_AGOTADOS);
     renderAdminList();
     renderProducts();
+    guardarAgotadosRemoto(MODELOS_AGOTADOS);
   });
 
   document.addEventListener("keydown", (e) => {
@@ -538,4 +589,5 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
 
   renderCategoryButtons();
   renderProducts();
+  cargarEstadoRemoto();
 });
