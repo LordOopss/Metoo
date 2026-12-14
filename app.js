@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const adminListContainer = document.getElementById("adminListContainer");
   const adminStats = document.getElementById("adminStats");
   const downloadProductsBtn = document.getElementById("downloadProductsBtn");
+  const resetPreviewBtn = document.getElementById("resetPreviewBtn");
 
   // Estado
   let currentCategory = "Todos";
@@ -41,22 +42,26 @@ document.addEventListener("DOMContentLoaded", () => {
   let adminSearchQuery = "";
   let isAdminAuthenticated = false;
 
-  // Cargar cambios temporales guardados en el navegador del admin (vista previa inmediata)
-  const savedOutOfStock = localStorage.getItem("metoo_agotados_preview");
-  if (savedOutOfStock) {
-    try {
+  // Cargar vista previa local del navegador del administrador
+  try {
+    const savedOutOfStock = localStorage.getItem("metoo_agotados_v2");
+    if (savedOutOfStock) {
       const ids = JSON.parse(savedOutOfStock);
-      PRODUCTOS.forEach(p => {
-        p.disponible = !ids.includes(p.id);
-      });
-    } catch (e) {}
+      if (Array.isArray(ids)) {
+        PRODUCTOS.forEach((p) => {
+          p.disponible = !ids.includes(p.id);
+        });
+      }
+    }
+  } catch (e) {
+    localStorage.removeItem("metoo_agotados_v2");
   }
 
   const PLACEHOLDER_IMG = `data:image/svg+xml;utf8,${encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
       <rect width="400" height="400" fill="#FDE8E9"/>
       <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#E07A82">Metoo Baby</text>
-      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#9CA3AF">Foto no encontrada</text>
+      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#9CA3AF">Imagen no disponible</text>
     </svg>
   `)}`;
 
@@ -71,8 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildWhatsappUrl = (producto) => {
     const precioTexto = formatCOP(producto.precio);
     const mensaje = producto.disponible
-      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este bebé:\n\n• *Modelo:* ${producto.nombre}\n• *Material:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
-      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este modelo agotado en el catálogo:\n\n• *Modelo:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
+      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este modelo:\n\n• *Producto:* ${producto.nombre}\n• *Detalles:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
+      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este modelo agotado en el catálogo:\n\n• *Producto:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
@@ -83,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const matchesCategory = currentCategory === "Todos" || item.categoria === currentCategory;
       const matchesSearch =
         item.nombre.toLowerCase().includes(searchQuery) ||
-        item.codigo.includes(searchQuery) ||
+        item.codigo.toLowerCase().includes(searchQuery) ||
         item.descripcion.toLowerCase().includes(searchQuery);
       const matchesAvailability = !onlyAvailable || item.disponible;
 
@@ -155,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
       modalImage.src = PLACEHOLDER_IMG;
     };
 
-    modalCategory.textContent = `Medida: ${producto.categoria}`;
+    modalCategory.textContent = producto.categoria;
     modalTitle.textContent = producto.nombre;
     modalPrice.textContent = formatCOP(producto.precio);
     modalDescription.textContent = producto.descripcion;
@@ -174,45 +179,48 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     modalWhatsappBtn.href = buildWhatsappUrl(producto);
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    modal.style.display = "flex";
     document.body.style.overflow = "hidden";
   };
 
   const closeModal = () => {
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
+    modal.style.display = "none";
     document.body.style.overflow = "";
   };
 
   // =========================================================
-  // LÓGICA DEL PANEL ADMINISTRADOR
+  // LÓGICA DEL PANEL ADMINISTRADOR (CORREGIDA)
   // =========================================================
-  const openAdmin = () => {
-    adminModal.classList.remove("hidden");
-    adminModal.classList.add("flex");
+  const openAdmin = (e) => {
+    if (e) e.preventDefault();
+    adminModal.style.display = "flex";
     document.body.style.overflow = "hidden";
+
     if (isAdminAuthenticated) {
+      adminLoginView.style.display = "none";
+      adminDashboardView.style.display = "flex";
       renderAdminList();
     } else {
+      adminLoginView.style.display = "flex";
+      adminDashboardView.style.display = "none";
       adminPinInput.value = "";
       adminPinError.classList.add("hidden");
-      setTimeout(() => adminPinInput.focus(), 100);
+      setTimeout(() => adminPinInput.focus(), 80);
     }
   };
 
   const closeAdmin = () => {
-    adminModal.classList.add("hidden");
-    adminModal.classList.remove("flex");
+    adminModal.style.display = "none";
     document.body.style.overflow = "";
   };
 
   const verifyAdminPin = () => {
-    if (adminPinInput.value === TIENDA_CONFIG.adminPin) {
+    const entered = adminPinInput.value.trim();
+    if (entered === String(TIENDA_CONFIG.adminPin)) {
       isAdminAuthenticated = true;
-      adminLoginView.classList.add("hidden");
-      adminDashboardView.classList.remove("hidden");
-      adminDashboardView.classList.add("flex");
+      adminPinError.classList.add("hidden");
+      adminLoginView.style.display = "none";
+      adminDashboardView.style.display = "flex";
       renderAdminList();
     } else {
       adminPinError.classList.remove("hidden");
@@ -220,25 +228,26 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const renderAdminList = () => {
-    const disponiblesCount = PRODUCTOS.filter(p => p.disponible).length;
+    const disponiblesCount = PRODUCTOS.filter((p) => p.disponible).length;
     const agotadosCount = PRODUCTOS.length - disponiblesCount;
-    adminStats.textContent = `Disponibles: ${disponiblesCount} | Agotados: ${agotadosCount}`;
+    adminStats.textContent = `Disp: ${disponiblesCount} | Agot: ${agotadosCount}`;
 
-    const filtered = PRODUCTOS.filter(p =>
-      p.nombre.toLowerCase().includes(adminSearchQuery) ||
-      p.codigo.includes(adminSearchQuery) ||
-      p.categoria.toLowerCase().includes(adminSearchQuery)
+    const filtered = PRODUCTOS.filter(
+      (p) =>
+        p.nombre.toLowerCase().includes(adminSearchQuery) ||
+        p.codigo.toLowerCase().includes(adminSearchQuery) ||
+        p.categoria.toLowerCase().includes(adminSearchQuery)
     );
 
     adminListContainer.innerHTML = "";
 
-    filtered.forEach(producto => {
+    filtered.forEach((producto) => {
       const row = document.createElement("div");
       row.className = "py-2.5 flex items-center justify-between gap-3";
 
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
-          <img src="${producto.imagen}" onerror="this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <img src="${producto.imagen}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
           <div class="truncate">
             <p class="font-bold text-sm text-gray-800 truncate">${producto.nombre}</p>
             <p class="text-xs text-gray-500">${formatCOP(producto.precio)} • ${producto.categoria}</p>
@@ -246,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         <button type="button" data-id="${producto.id}"
-          class="toggle-stock-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+          class="toggle-stock-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
             producto.disponible
               ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
               : "bg-rose-100 text-rose-700 hover:bg-rose-200"
@@ -258,16 +267,14 @@ document.addEventListener("DOMContentLoaded", () => {
       adminListContainer.appendChild(row);
     });
 
-    // Asignar eventos a cada botón de cambio de estado
-    document.querySelectorAll(".toggle-stock-btn").forEach(btn => {
+    document.querySelectorAll(".toggle-stock-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const id = Number(e.currentTarget.dataset.id);
-        const item = PRODUCTOS.find(p => p.id === id);
+        const item = PRODUCTOS.find((p) => p.id === id);
         if (item) {
           item.disponible = !item.disponible;
-          // Guardar vista previa local
-          const agotadosIds = PRODUCTOS.filter(p => !p.disponible).map(p => p.id);
-          localStorage.setItem("metoo_agotados_preview", JSON.stringify(agotadosIds));
+          const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
+          localStorage.setItem("metoo_agotados_v2", JSON.stringify(agotadosIds));
           renderAdminList();
           renderProducts();
         }
@@ -275,9 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  // Descargar archivo productos.js actualizado
+  // Descargar archivo productos.js actualizado con todos los cambios
   const downloadUpdatedFile = () => {
-    const agotadosIds = PRODUCTOS.filter(p => !p.disponible).map(p => p.id);
+    const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
 
     const fileContent = `// =========================================================
 // 1. CONFIGURACIÓN GENERAL DE LA TIENDA
@@ -289,15 +296,16 @@ const TIENDA_CONFIG = {
 };
 
 // =========================================================
-// 2. LISTA DE MODELOS AGOTADOS (Actualizada desde Admin)
+// 2. LISTA DE IDs AGOTADOS (Actualizada desde Admin)
 // =========================================================
 const MODELOS_AGOTADOS = ${JSON.stringify(agotadosIds)};
 
 // =========================================================
-// 3. GENERACIÓN AUTOMÁTICA DE LOS 132 MODELOS DEL CATÁLOGO
+// 3. GENERACIÓN AUTOMÁTICA DE LOS 156 MODELOS DEL CATÁLOGO
 // =========================================================
 const PRODUCTOS = [];
 
+// A) Modelos 001 al 132 (Bebés Reborn y Silicona)
 for (let i = 1; i <= 132; i++) {
   const num = String(i).padStart(3, "0");
   let categoria = "";
@@ -307,41 +315,59 @@ for (let i = 1; i <= 132; i++) {
   let especificaciones = "";
 
   if (i >= 1 && i <= 21) {
-    categoria = "30 cm";
+    categoria = "30 cm • Silicona";
     carpeta = "12_pulgadas";
     precio = 980000;
-    descripcion = "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, con detalles anatómicos y apariencia muy parecida a un bebé real.";
+    descripcion = "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real.";
     especificaciones = "30 cm • Silicona platino súper flexible";
   } else if (i >= 22 && i <= 42) {
-    categoria = "33 cm";
+    categoria = "33 cm • Funcional";
     carpeta = "13_pulgadas";
     precio = 1100000;
-    descripcion = "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le puede dar agua en su biberón y hace chichí.";
+    descripcion = "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le da agua y hace chichí.";
     especificaciones = "33 cm • Silicona platino funcional (toma agua y hace chichí)";
   } else if (i >= 43 && i <= 103) {
-    categoria = "46 cm";
+    categoria = "46 cm • Vinilo";
     carpeta = "18_pulgadas";
     precio = 430000;
-    descripcion = "Bebé Reborn en vinilo siliconado, suave al tacto, acabado realista pintado a mano y cabello sintético injertado.";
+    descripcion = "Bebé Reborn en vinilo siliconado, suave al tacto, realista y con cabello sintético.";
     especificaciones = "46 cm • Vinilo siliconado suave • Cabello sintético";
   } else {
-    categoria = "56 cm";
+    categoria = "56 cm • Vinilo";
     carpeta = "22_pulgadas";
     precio = 450000;
-    descripcion = "Bebé Reborn tamaño recién nacido grande en vinilo siliconado, suave al tacto, acabado realista y cabello sintético.";
+    descripcion = "Bebé Reborn en vinilo siliconado, suave al tacto, realista y con cabello sintético.";
     especificaciones = "56 cm • Vinilo siliconado suave • Cabello sintético";
   }
 
   PRODUCTOS.push({
     id: i,
     codigo: num,
-    nombre: \`Bebé Reborn Modelo #\${num} (\${categoria})\`,
+    nombre: \`Bebé Reborn Modelo #\${num}\`,
     categoria: categoria,
     precio: precio,
     disponible: !MODELOS_AGOTADOS.includes(i),
     imagen: \`img/\${carpeta}/\${num}_modelo_\${num}.jpg\`,
     descripcion: descripcion,
     especificaciones: especificaciones
+  });
+}
+
+// B) Modelos 133 al 156 (Muñecas Interactivas - Referencia_01 a Referencia_24)
+for (let j = 1; j <= 24; j++) {
+  const idReal = 132 + j;
+  const refNum = String(j).padStart(2, "0");
+
+  PRODUCTOS.push({
+    id: idReal,
+    codigo: \`REF-\${refNum}\`,
+    nombre: \`Muñeca Interactiva Ref. #\${refNum}\`,
+    categoria: "56 cm • Interactivas",
+    precio: 480000,
+    disponible: !MODELOS_AGOTADOS.includes(idReal),
+    imagen: \`img/talking_dolls/Referencia_\${refNum}.png\`,
+    descripcion: "Muñecas interactivas de vinilo siliconado con cabello y una apariencia encantadora. ¡La diversión va más allá de una muñeca tradicional! Pueden llorar, reír y hablar en español, haciendo que el juego de cuidar a su bebé sea mucho más especial.",
+    especificaciones: "56 cm aprox. • Vinilo • Cabello sintético • Llora, ríe y habla en español"
   });
 }
 `;
@@ -378,20 +404,34 @@ for (let i = 1; i <= 132; i++) {
   });
 
   closeModalBtn.addEventListener("click", closeModal);
-  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
 
   // Eventos Admin
-  openAdminDesktop.addEventListener("click", openAdmin);
-  openAdminMobile.addEventListener("click", openAdmin);
+  if (openAdminDesktop) openAdminDesktop.addEventListener("click", openAdmin);
+  if (openAdminMobile) openAdminMobile.addEventListener("click", openAdmin);
   closeAdminBtn.addEventListener("click", closeAdmin);
-  adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeAdmin(); });
+  adminModal.addEventListener("click", (e) => {
+    if (e.target === adminModal) closeAdmin();
+  });
   adminLoginBtn.addEventListener("click", verifyAdminPin);
-  adminPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAdminPin(); });
+  adminPinInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") verifyAdminPin();
+  });
   adminSearchInput.addEventListener("input", (e) => {
     adminSearchQuery = e.target.value.toLowerCase().trim();
     renderAdminList();
   });
   downloadProductsBtn.addEventListener("click", downloadUpdatedFile);
+  resetPreviewBtn.addEventListener("click", () => {
+    localStorage.removeItem("metoo_agotados_v2");
+    PRODUCTOS.forEach((p) => {
+      p.disponible = !MODELOS_AGOTADOS.includes(p.id);
+    });
+    renderAdminList();
+    renderProducts();
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
