@@ -3,196 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metoo Baby | Catálogo Bebés Reborn y Muñecas Interactivas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Nunito', 'sans-serif'],
-            display: ['Quicksand', 'sans-serif'],
-          },
-          colors: {
-            pastel: {
-              pink: '#FDE8E9',
-              pinkDark: '#F4A2A8',
-              mint: '#E3F6F5',
-              mintDark: '#70C1B3',
-              cream: '#FFFDF7',
-              sky: '#EBF5FB',
-              text: '#3D3B40'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <title>MeToo Juguetería | Catálogo</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink">
+<body>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center justify-between">
-        <a href="#" class="flex items-center gap-2.5 group">
-          <div class="w-10 h-10 rounded-full bg-pastel-pink flex items-center justify-center text-pink-500 font-display font-bold text-xl shadow-inner">
-            M
-          </div>
-          <div>
-            <h1 class="font-display font-bold text-xl leading-none text-gray-800">Metoo Baby</h1>
-            <span class="text-xs text-pink-400 font-semibold tracking-wide">Bebés Reborn & Interactivas</span>
-          </div>
-        </a>
+  <header class="header">
+    <h1>MeToo Juguetería</h1>
+    <p>Catálogo Oficial — Muñecas y Juguetería</p>
+    
+    <!-- Navegación entre las 2 secciones -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="filtrarSeccion('todos')">Todos</button>
+      <button class="tab-btn" onclick="filtrarSeccion('munecas')">🎀 Muñecas</button>
+      <button class="tab-btn" onclick="filtrarSeccion('jugueteria')">🧸 Juguetería</button>
+    </nav>
 
-        <div class="flex items-center gap-2 sm:hidden">
-          <button type="button" id="openAdminMobile" title="Administrador" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-pink-100 hover:text-pink-600 transition">
-            ⚙️ Admin
-          </button>
-          <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pastel-pink text-pink-700 text-xs font-bold">
-            @metoobaby_
-          </a>
-        </div>
-      </div>
-
-      <!-- Buscador -->
-      <div class="relative flex-1 max-w-md">
-        <input type="text" id="searchInput" placeholder="Buscar por código (ej: 015, Ref 01) o función..."
-               class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-50 border border-pink-100 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark focus:bg-white transition" />
-        <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-      </div>
-
-      <!-- Botones Desktop -->
-      <div class="hidden sm:flex items-center gap-2">
-        <button type="button" id="openAdminDesktop" class="px-3.5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition flex items-center gap-1.5 cursor-pointer">
-          <span>⚙️</span> Admin
-        </button>
-        <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pastel-pink text-pink-800 text-sm font-bold hover:bg-pastel-pinkDark hover:text-white transition">
-          Instagram
-        </a>
-      </div>
-    </div>
+    <input type="text" id="buscador" placeholder="Buscar producto..." oninput="buscarProducto()" />
   </header>
 
-  <!-- Filtros por Categoría y Disponibilidad -->
-  <section class="max-w-6xl mx-auto px-4 pt-5 pb-3">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button type="button" data-category="Todos" class="filter-btn active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">Todos (156)</button>
-        <button type="button" data-category="30 cm • Silicona" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">30 cm • Silicona</button>
-        <button type="button" data-category="33 cm • Funcional" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">33 cm • Funcional</button>
-        <button type="button" data-category="46 cm • Vinilo" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">46 cm • Vinilo</button>
-        <button type="button" data-category="56 cm • Vinilo" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">56 cm • Vinilo</button>
-        <button type="button" data-category="56 cm • Interactivas" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">56 cm • Interactivas</button>
-      </div>
+  <main class="container">
+    <!-- SECCIÓN 1: MUÑECAS -->
+    <section id="sec-munecas" class="catalogo-seccion">
+      <h2 class="titulo-seccion">🎀 Sección de Muñecas</h2>
+      <div id="grid-munecas" class="grid-productos"></div>
+    </section>
 
-      <label class="inline-flex items-center gap-2.5 cursor-pointer select-none self-start md:self-auto">
-        <input type="checkbox" id="availableOnlyToggle" class="sr-only peer">
-        <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-pastel-mintDark relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-        <span class="text-sm font-semibold text-gray-600">Solo disponibles</span>
-      </label>
-    </div>
-    <p id="resultsCounter" class="text-xs text-gray-400 mt-2 font-semibold"></p>
-  </section>
-
-  <!-- Grilla de Productos -->
-  <main class="max-w-6xl mx-auto px-4 py-3 pb-16">
-    <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
-
-    <div id="emptyState" class="hidden text-center py-16">
-      <p class="text-lg font-display font-bold text-gray-500">No encontramos modelos con ese filtro</p>
-      <p class="text-sm text-gray-400 mt-1">Intenta buscar otro número de modelo o limpia los filtros.</p>
-    </div>
+    <!-- SECCIÓN 2: JUGUETERÍA -->
+    <section id="sec-jugueteria" class="catalogo-seccion">
+      <h2 class="titulo-seccion">🧸 Sección de Juguetería</h2>
+      <div id="grid-jugueteria" class="grid-productos"></div>
+    </section>
   </main>
 
-  <!-- Modal Detalle Producto -->
-  <div id="productModal" style="display: none;" class="fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-modal">
-      <button type="button" id="closeModalBtn" aria-label="Cerrar" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-md transition">✕</button>
-
-      <div class="bg-pastel-sky/50 aspect-square max-h-80 w-full flex items-center justify-center overflow-hidden relative">
-        <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
-        <span id="modalBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-xs"></span>
-      </div>
-
-      <div class="p-6">
-        <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-pink-500"></span>
-        <h2 id="modalTitle" class="font-display font-bold text-2xl text-gray-800 mt-1"></h2>
-        <p id="modalPrice" class="text-xl font-bold text-emerald-600 mt-1"></p>
-        <p id="modalDescription" class="text-sm text-gray-600 mt-3 leading-relaxed"></p>
-        
-        <div class="mt-4 p-3 rounded-2xl bg-pastel-cream border border-pink-100 text-xs text-gray-600 flex items-center gap-2">
-          <span class="font-bold text-gray-800">Ficha:</span>
-          <span id="modalSpecs"></span>
-        </div>
-
-        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
-           class="mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 shadow-md transition"></a>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PANEL DE ADMINISTRADOR -->
-  <div id="adminModal" style="display: none;" class="fixed inset-0 z-50 items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-modal">
-      
-      <!-- Header Admin -->
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-pastel-cream">
-        <div>
-          <h2 class="font-display font-bold text-xl text-gray-800">Panel de Inventario • Metoo Baby</h2>
-          <p class="text-xs text-gray-500">Marca los modelos agotados o disponibles y descarga tu archivo actualizado.</p>
-        </div>
-        <button type="button" id="closeAdminBtn" class="w-9 h-9 rounded-full bg-white text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-xs cursor-pointer">✕</button>
-      </div>
-
-      <!-- Pantalla Login PIN -->
-      <div id="adminLoginView" class="p-8 text-center flex flex-col items-center justify-center">
-        <div class="w-12 h-12 rounded-full bg-pastel-pink text-pink-600 flex items-center justify-center text-xl mb-3">🔒</div>
-        <h3 class="font-display font-bold text-lg text-gray-800">Acceso solo para administradora</h3>
-        <p class="text-xs text-gray-500 mt-1 mb-4">Ingresa tu clave para gestionar el stock</p>
-        <input type="password" id="adminPinInput" placeholder="Clave de acceso"
-               class="w-56 text-center px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark text-sm mb-3" />
-        <p id="adminPinError" class="text-xs text-red-500 font-semibold hidden mb-3">Clave incorrecta</p>
-        <button type="button" id="adminLoginBtn" class="px-6 py-2.5 rounded-xl bg-pastel-pinkDark text-white font-bold text-sm hover:opacity-90 transition cursor-pointer">
-          Entrar al Panel
-        </button>
-      </div>
-
-      <!-- Pantalla Gestión Stock -->
-      <div id="adminDashboardView" style="display: none;" class="flex-col flex-1 overflow-hidden">
-        <div class="p-4 bg-gray-50 border-b border-gray-100 flex flex-col sm:flex-row gap-3 justify-between items-center">
-          <input type="text" id="adminSearchInput" placeholder="Filtrar modelo (ej: 007, Ref 05, 56 cm)..."
-                 class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark" />
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-bold text-gray-600" id="adminStats"></span>
-            <button type="button" id="resetPreviewBtn" class="text-xs text-pink-600 underline hover:text-pink-800 cursor-pointer">Restaurar</button>
-          </div>
-        </div>
-
-        <div id="adminListContainer" class="flex-1 overflow-y-auto p-4 divide-y divide-gray-100"></div>
-
-        <div class="p-4 border-t border-gray-100 bg-pastel-cream flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p class="text-[11px] text-gray-500 leading-tight">
-            <strong>Para publicar los cambios:</strong> Descarga el archivo <code>productos.js</code> y súbelo a tu repositorio en GitHub reemplazando el anterior.
-          </p>
-          <button type="button" id="downloadProductsBtn" class="w-full sm:w-auto whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
-            ⬇️ Descargar productos.js
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
   <script src="productos.js"></script>
-  <script src="app.js"></script>
+  <script>
+    const gridMunecas = document.getElementById("grid-munecas");
+    const gridJugueteria = document.getElementById("grid-jugueteria");
+
+    function crearTarjeta(prod) {
+      const precioTexto = prod.precio > 0 
+        ? `$${prod.precio.toLocaleString("es-CO")}` 
+        : "Consultar precio";
+
+      const mensajeWhatsApp = encodeURIComponent(`Hola! Me interesa este producto de MeToo: ${prod.nombre} (${precioTexto})`);
+
+      return `
+        <article class="card">
+          <img src="${prod.imagen}" alt="${prod.nombre}" loading="lazy" />
+          <div class="card-body">
+            <h3>${prod.nombre}</h3>
+            <p class="descripcion">${prod.descripcion}</p>
+            <p class="precio">${precioTexto}</p>
+            <a href="https://wa.me/573000000000?text=${mensajeWhatsApp}" target="_blank" class="btn-comprar">
+              Pedir por WhatsApp
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderizar(lista) {
+      gridMunecas.innerHTML = lista
+        .filter(p => p.categoria === "munecas")
+        .map(crearTarjeta)
+        .join("");
+
+      gridJugueteria.innerHTML = lista
+        .filter(p => p.categoria === "jugueteria")
+        .map(crearTarjeta)
+        .join("");
+    }
+
+    function filtrarSeccion(seccion) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      event.target.classList.add("active");
+
+      const secMunecas = document.getElementById("sec-munecas");
+      const secJugueteria = document.getElementById("sec-jugueteria");
+
+      if (seccion === "todos") {
+        secMunecas.style.display = "block";
+        secJugueteria.style.display = "block";
+      } else if (seccion === "munecas") {
+        secMunecas.style.display = "block";
+        secJugueteria.style.display = "none";
+      } else {
+        secMunecas.style.display = "none";
+        secJugueteria.style.display = "block";
+      }
+    }
+
+    function buscarProducto() {
+      const texto = document.getElementById("buscador").value.toLowerCase();
+      const filtrados = PRODUCTOS.filter(p => 
+        p.nombre.toLowerCase().includes(texto) || 
+        p.descripcion.toLowerCase().includes(texto)
+      );
+      renderizar(filtrados);
+    }
+
+    // Carga inicial
+    renderizar(PRODUCTOS);
+  </script>
 </body>
 </html>
