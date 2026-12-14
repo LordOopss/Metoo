@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const downloadProductsBtn = document.getElementById("downloadProductsBtn");
   const resetPreviewBtn = document.getElementById("resetPreviewBtn");
 
-  // Categorías completas (incluyendo "Accesorios y Cochecitos" para JUG-003)
+  // Categorías completas
   const SECCIONES_CONFIG = {
     munecas: [
       "Todos",
@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let isAdminAuthenticated = false;
   let lastFocusedElement = null;
   let currentModalProduct = null;
-  let cart = []; // Array de { id, qty }
+  let cart = [];
 
   // Utilidad para sanitizar cadenas antes de inyectar en HTML
   const escapeHTML = (str) =>
@@ -129,12 +129,12 @@ document.addEventListener("DOMContentLoaded", () => {
       "'": "&#39;"
     }[match]));
 
-  // Normalizar texto (minúsculas y sin tildes) para búsquedas tolerantes
+  // Normalizar texto (minúsculas y sin tildes)
   const normalizeText = (str) =>
     String(str ?? "")
       .toLowerCase()
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "");
+      .replace(/[\u0300-\u036f]/g, "");
 
   let toastTimer = null;
   const showToast = (msg) => {
@@ -143,7 +143,55 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastNotification.classList.add("hidden");
-    }, 2200);
+    }, 2400);
+  };
+
+  // Copiar texto con fallback universal (HTTPS y local/HTTP)
+  const copyTextToClipboard = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textArea);
+    if (!ok) throw new Error("Copy failed");
+    return true;
+  };
+
+  // Compartir producto (Web Share API en móviles + fallback portapapeles)
+  const shareProduct = async (producto) => {
+    if (!producto) return;
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("seccion", producto.seccion);
+    shareUrl.searchParams.set("producto", producto.codigo);
+    const finalUrl = shareUrl.toString();
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${producto.nombre} | Metoo Baby`,
+          text: `Mira este producto en Metoo Baby: ${producto.nombre} (${producto.codigo})`,
+          url: finalUrl
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await copyTextToClipboard(finalUrl);
+      showToast("Enlace del producto copiado 📋");
+    } catch {
+      showToast("No se pudo copiar automáticamente");
+    }
   };
 
   const aplicarAgotadosDesdeIds = (ids) => {
@@ -241,18 +289,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildWhatsappUrl = (producto) => {
     const precioTexto = formatCOP(producto.precio);
     const mensaje = producto.disponible
-      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este producto:
-
-• *Producto:* ${producto.nombre} (${producto.codigo})
-• *Detalles:* ${producto.especificaciones}
-• *Valor:* ${precioTexto}
-
-¿Me confirman disponibilidad y envío?`
-      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este producto agotado en el catálogo:
-
-• *Producto:* ${producto.nombre} (${producto.codigo})
-
-¿Cuándo vuelve a estar disponible?`;
+      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este producto:\n\n- *Producto:* ${producto.nombre} (${producto.codigo})\n- *Detalles:* ${producto.especificaciones}\n- *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
+      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este producto agotado en el catálogo:\n\n- *Producto:* ${producto.nombre} (${producto.codigo})\n\n¿Cuándo vuelve a estar disponible?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
@@ -262,32 +300,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let total = 0;
     let hasConsult = false;
-    const lines = cart.map((entry, idx) => {
-      const prod = PRODUCTOS.find((p) => p.id === entry.id);
-      if (!prod) return "";
-      const subtotal = prod.precio > 0 ? prod.precio * entry.qty : 0;
-      if (prod.precio > 0) {
-        total += subtotal;
-      } else {
-        hasConsult = true;
-      }
-      const priceLabel = prod.precio > 0 ? formatCOP(subtotal) : "Consultar precio";
-      const statusNote = prod.disponible ? "" : " [Agotado - consultar llegada]";
-      return `${idx + 1}. *${prod.nombre}* (${prod.codigo}) x${entry.qty} — ${priceLabel}${statusNote}`;
-    }).filter(Boolean);
+    const lines = cart
+      .map((entry, idx) => {
+        const prod = PRODUCTOS.find((p) => Number(p.id) === Number(entry.id));
+        if (!prod) return "";
+        const subtotal = prod.precio > 0 ? prod.precio * entry.qty : 0;
+        if (prod.precio > 0) {
+          total += subtotal;
+        } else {
+          hasConsult = true;
+        }
+        const priceLabel = prod.precio > 0 ? formatCOP(subtotal) : "Consultar precio";
+        const statusNote = prod.disponible ? "" : " [Agotado - consultar llegada]";
+        return `${idx + 1}. *${prod.nombre}* (${prod.codigo}) x${entry.qty} — ${priceLabel}${statusNote}`;
+      })
+      .filter(Boolean);
 
     const totalText = hasConsult
       ? `${formatCOP(total)} (+ productos por cotizar)`
       : formatCOP(total);
 
-    const mensaje = `¡Hola ${TIENDA_CONFIG.nombreTienda}! Quiero cotizar y pedir los siguientes productos:
-
-${lines.join("
-")}
-
-• *Total estimado:* ${totalText}
-
-¿Me confirman disponibilidad y costo de envío?`;
+    const mensaje = `¡Hola ${TIENDA_CONFIG.nombreTienda}! Quiero cotizar y pedir los siguientes productos:\n\n${lines.join("\n")}\n\n- *Total estimado:* ${totalText}\n\n¿Me confirman disponibilidad y costo de envío?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
@@ -296,11 +329,12 @@ ${lines.join("
   // GESTIÓN DE LISTA DE PEDIDO (CARRITO)
   // =========================================================
   const addToCart = (productId) => {
-    const existing = cart.find((item) => item.id === productId);
+    const numericId = Number(productId);
+    const existing = cart.find((item) => Number(item.id) === numericId);
     if (existing) {
       existing.qty += 1;
     } else {
-      cart.push({ id: productId, qty: 1 });
+      cart.push({ id: numericId, qty: 1 });
     }
     saveCart();
     updateCartUI();
@@ -308,7 +342,8 @@ ${lines.join("
   };
 
   const updateCartQty = (productId, delta) => {
-    const idx = cart.findIndex((item) => item.id === productId);
+    const numericId = Number(productId);
+    const idx = cart.findIndex((item) => Number(item.id) === numericId);
     if (idx === -1) return;
     cart[idx].qty += delta;
     if (cart[idx].qty <= 0) {
@@ -323,7 +358,7 @@ ${lines.join("
     const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
     let totalAmount = 0;
     cart.forEach((entry) => {
-      const prod = PRODUCTOS.find((p) => p.id === entry.id);
+      const prod = PRODUCTOS.find((p) => Number(p.id) === Number(entry.id));
       if (prod && prod.precio > 0) {
         totalAmount += prod.precio * entry.qty;
       }
@@ -362,7 +397,7 @@ ${lines.join("
 
     const fragment = document.createDocumentFragment();
     cart.forEach((entry) => {
-      const prod = PRODUCTOS.find((p) => p.id === entry.id);
+      const prod = PRODUCTOS.find((p) => Number(p.id) === Number(entry.id));
       if (!prod) return;
 
       if (prod.precio > 0) {
@@ -425,7 +460,7 @@ ${lines.join("
   // SINCRONIZACIÓN DE URL Y DEEP LINKING DE PRODUCTO
   // =========================================================
   const syncUrlParams = (productCode = null) => {
-    const url = new URL(window.location);
+    const url = new URL(window.location.href);
     url.searchParams.set("seccion", currentSection);
     if (currentCategory !== "Todos") {
       url.searchParams.set("categoria", currentCategory);
@@ -538,6 +573,7 @@ ${lines.join("
 
     card.addEventListener("click", () => openModal(producto));
     card.addEventListener("keydown", (e) => {
+      if (e.target !== card) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openModal(producto);
@@ -567,10 +603,14 @@ ${lines.join("
              decoding="async"
              onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgOpacity}" />
-        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
+        <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
           ${badgeText}
         </span>
-        <button type="button" class="quick-add-btn absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 hover:bg-pastel-pinkDark text-pink-700 hover:text-white font-bold text-base shadow-sm flex items-center justify-center transition cursor-pointer"
+        <button type="button" class="card-share-btn absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-pastel-pink text-gray-700 hover:text-pink-700 text-xs shadow-sm flex items-center justify-center transition cursor-pointer"
+                title="Compartir producto" aria-label="Compartir ${safeName}">
+          🔗
+        </button>
+        <button type="button" class="quick-add-btn absolute bottom-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-pastel-pinkDark text-pink-700 hover:text-white font-bold text-base shadow-sm flex items-center justify-center transition cursor-pointer"
                 title="Agregar a mi pedido" aria-label="Agregar ${safeName} a mi pedido">
           +
         </button>
@@ -595,14 +635,22 @@ ${lines.join("
 
     const quickAddBtn = card.querySelector(".quick-add-btn");
     quickAddBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       addToCart(producto.id);
+    });
+
+    const cardShareBtn = card.querySelector(".card-share-btn");
+    cardShareBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      shareProduct(producto);
     });
 
     return card;
   };
 
-  // Renderizar Grilla Principal con DocumentFragment y Paginación Incremental
+  // Renderizar Grilla Principal
   const renderProducts = (resetLimit = true) => {
     if (resetLimit) {
       visibleLimit = PAGE_SIZE;
@@ -1019,18 +1067,8 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
     }
   });
 
-  modalShareBtn.addEventListener("click", async () => {
-    if (!currentModalProduct) return;
-    const shareUrl = new URL(window.location);
-    shareUrl.searchParams.set("seccion", currentModalProduct.seccion);
-    shareUrl.searchParams.set("producto", currentModalProduct.codigo);
-
-    try {
-      await navigator.clipboard.writeText(shareUrl.toString());
-      showToast("Enlace del producto copiado 📋");
-    } catch {
-      showToast("Copia el enlace desde la barra superior");
-    }
+  modalShareBtn.addEventListener("click", () => {
+    shareProduct(currentModalProduct);
   });
 
   // Eventos Lista de Pedido
