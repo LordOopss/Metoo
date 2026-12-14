@@ -12,10 +12,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // Referencias Catálogo y Secciones
   const productsGrid = document.getElementById("productsGrid");
   const emptyState = document.getElementById("emptyState");
+  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+  const loadMoreContainer = document.getElementById("loadMoreContainer");
+  const loadMoreBtn = document.getElementById("loadMoreBtn");
   const resultsCounter = document.getElementById("resultsCounter");
   const searchInput = document.getElementById("searchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
   const categoryFilters = document.getElementById("categoryFilters");
   const availableOnlyToggle = document.getElementById("availableOnlyToggle");
+  const sortSelect = document.getElementById("sortSelect");
   const sectionTabs = document.querySelectorAll(".section-tab");
 
   // Referencias Modal Producto
@@ -46,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const downloadProductsBtn = document.getElementById("downloadProductsBtn");
   const resetPreviewBtn = document.getElementById("resetPreviewBtn");
 
+  // Categorías completas (incluyendo "Accesorios y Cochecitos" para JUG-003)
   const SECCIONES_CONFIG = {
     munecas: [
       "Todos",
@@ -77,13 +83,27 @@ document.addEventListener("DOMContentLoaded", () => {
     ]
   };
 
-  // Estado
+  // Estado de la aplicación
+  const PAGE_SIZE = 24;
+  let visibleLimit = PAGE_SIZE;
   let currentSection = "munecas";
   let currentCategory = "Todos";
   let searchQuery = "";
   let onlyAvailable = false;
+  let sortBy = "default";
   let adminSearchQuery = "";
   let isAdminAuthenticated = false;
+  let lastFocusedElement = null;
+
+  // Utilidad para sanitizar cadenas antes de inyectar en HTML
+  const escapeHTML = (str) =>
+    String(str ?? "").replace(/[&<>"']/g, (match) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[match]));
 
   const aplicarAgotadosDesdeIds = (ids) => {
     const setAgotados = new Set(Array.isArray(ids) ? ids.map(Number) : []);
@@ -117,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!error && data && Array.isArray(data.agotados_ids)) {
         aplicarAgotadosDesdeIds(data.agotados_ids);
         localStorage.setItem("metoo_agotados_v2", JSON.stringify(data.agotados_ids));
-        renderProducts();
+        renderProducts(false);
         if (isAdminAuthenticated) renderAdminList();
       }
     } catch (err) {
@@ -146,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
       <rect width="400" height="400" fill="#FDE8E9"/>
       <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#E07A82">Metoo Baby</text>
-      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#9CA3AF">Imagen no disponible</text>
+      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#6B7280">Imagen no disponible</text>
     </svg>
   `)}`;
 
@@ -168,33 +188,161 @@ document.addEventListener("DOMContentLoaded", () => {
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
 
+  const syncUrlParams = () => {
+    const url = new URL(window.location);
+    url.searchParams.set("seccion", currentSection);
+    if (currentCategory !== "Todos") {
+      url.searchParams.set("categoria", currentCategory);
+    } else {
+      url.searchParams.delete("categoria");
+    }
+    window.history.replaceState({}, "", url);
+  };
+
+  const loadStateFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    const secParam = params.get("seccion");
+    const catParam = params.get("categoria");
+
+    if (secParam && SECCIONES_CONFIG[secParam]) {
+      currentSection = secParam;
+      sectionTabs.forEach((t) => {
+        const isActive = t.dataset.section === currentSection;
+        t.classList.toggle("active", isActive);
+        t.setAttribute("aria-selected", String(isActive));
+      });
+    }
+
+    if (catParam && SECCIONES_CONFIG[currentSection]?.includes(catParam)) {
+      currentCategory = catParam;
+    }
+  };
+
   const renderCategoryButtons = () => {
     const categorias = SECCIONES_CONFIG[currentSection] || ["Todos"];
     const totalEnSeccion = PRODUCTOS.filter((p) => p.seccion === currentSection).length;
 
     categoryFilters.innerHTML = "";
     categorias.forEach((cat) => {
+      const isSelected = currentCategory === cat;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.dataset.category = cat;
+      btn.setAttribute("aria-pressed", String(isSelected));
       btn.className = `filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition cursor-pointer ${
-        currentCategory === cat ? "active" : ""
+        isSelected ? "active" : ""
       }`;
       btn.textContent = cat === "Todos" ? `Todos (${totalEnSeccion})` : cat;
 
       btn.addEventListener("click", () => {
-        categoryFilters.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        categoryFilters.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-pressed", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
         currentCategory = cat;
-        renderProducts();
+        syncUrlParams();
+        renderProducts(true);
       });
 
       categoryFilters.appendChild(btn);
     });
   };
 
-  // Renderizar Grilla Principal
-  const renderProducts = () => {
+  const sortProducts = (list) => {
+    if (sortBy === "default") return list;
+    const copy = [...list];
+
+    if (sortBy === "price-asc") {
+      // Enviar productos con precio 0 ("Consultar precio") al final
+      return copy.sort((a, b) => {
+        const priceA = a.precio > 0 ? a.precio : Number.MAX_SAFE_INTEGER;
+        const priceB = b.precio > 0 ? b.precio : Number.MAX_SAFE_INTEGER;
+        return priceA - priceB;
+      });
+    }
+
+    if (sortBy === "price-desc") {
+      return copy.sort((a, b) => b.precio - a.precio);
+    }
+
+    if (sortBy === "name-asc") {
+      return copy.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    }
+
+    return copy;
+  };
+
+  const createProductCard = (producto) => {
+    const card = document.createElement("article");
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Ver detalles de ${producto.nombre}`);
+    card.className =
+      "bg-white rounded-3xl border border-pink-100/80 shadow-xs hover:shadow-md focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark transition-all duration-200 overflow-hidden flex flex-col cursor-pointer group";
+
+    card.addEventListener("click", () => openModal(producto));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal(producto);
+      }
+    });
+
+    const badgeClass = producto.disponible
+      ? "bg-emerald-100 text-emerald-800"
+      : "bg-gray-200 text-gray-700";
+    const badgeText = producto.disponible ? "Disponible" : "Agotado";
+    const imgOpacity = producto.disponible ? "" : "opacity-60 grayscale-[35%]";
+
+    const actionClass = producto.disponible
+      ? "bg-pastel-mint text-teal-900 group-hover:bg-pastel-mintDark group-hover:text-white"
+      : "bg-gray-100 text-gray-600";
+    const actionText = producto.disponible ? "Ver y Pedir" : "Consultar llegada";
+
+    const safeName = escapeHTML(producto.nombre);
+    const safeCategory = escapeHTML(producto.categoria);
+    const safeImg = escapeHTML(producto.imagen);
+
+    card.innerHTML = `
+      <div class="relative aspect-square bg-pastel-sky/40 overflow-hidden">
+        <img src="${safeImg}"
+             alt="${safeName}"
+             loading="lazy"
+             decoding="async"
+             onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgOpacity}" />
+        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
+          ${badgeText}
+        </span>
+      </div>
+
+      <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
+        <div>
+          <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wide">${safeCategory}</span>
+          <h3 class="font-display font-bold text-sm sm:text-base text-gray-800 line-clamp-2 mt-0.5 leading-snug">
+            ${safeName}
+          </h3>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-gray-50">
+          <p class="font-bold text-base sm:text-lg text-gray-900">${formatCOP(producto.precio)}</p>
+          <span class="mt-2 block text-center w-full py-2 px-3 rounded-xl text-xs font-bold transition-colors ${actionClass}">
+            ${actionText}
+          </span>
+        </div>
+      </div>
+    `;
+    return card;
+  };
+
+  // Renderizar Grilla Principal con DocumentFragment y Paginación Incremental
+  const renderProducts = (resetLimit = true) => {
+    if (resetLimit) {
+      visibleLimit = PAGE_SIZE;
+    }
+
     const sectionProducts = PRODUCTOS.filter((item) => item.seccion === currentSection);
 
     const filtered = sectionProducts.filter((item) => {
@@ -211,65 +359,42 @@ document.addEventListener("DOMContentLoaded", () => {
       return matchesCategory && matchesSearch && matchesAvailability;
     });
 
+    const sorted = sortProducts(filtered);
+    const visibleItems = sorted.slice(0, visibleLimit);
+
     const nombreSeccion = currentSection === "munecas" ? "Muñecas" : "Juguetería";
-    resultsCounter.textContent = `Sección ${nombreSeccion} • Mostrando ${filtered.length} de ${sectionProducts.length} productos`;
+    resultsCounter.textContent = `Sección ${nombreSeccion} • Mostrando ${visibleItems.length} de ${sorted.length} productos`;
+
     productsGrid.innerHTML = "";
 
-    if (filtered.length === 0) {
+    if (sorted.length === 0) {
       emptyState.classList.remove("hidden");
+      loadMoreContainer.classList.add("hidden");
       return;
     }
 
     emptyState.classList.add("hidden");
 
-    filtered.forEach((producto) => {
-      const card = document.createElement("article");
-      card.className = "bg-white rounded-3xl border border-pink-100/80 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer group";
-      card.addEventListener("click", () => openModal(producto));
-
-      const badgeClass = producto.disponible ? "bg-emerald-100 text-emerald-700" : "bg-gray-200 text-gray-600";
-      const badgeText = producto.disponible ? "Disponible" : "Agotado";
-      const imgOpacity = producto.disponible ? "" : "opacity-60 grayscale-[35%]";
-
-      const btnClass = producto.disponible
-        ? "bg-pastel-mint text-teal-800 group-hover:bg-pastel-mintDark group-hover:text-white"
-        : "bg-gray-100 text-gray-500";
-      const btnText = producto.disponible ? "Ver y Pedir" : "Consultar llegada";
-
-      card.innerHTML = `
-        <div class="relative aspect-square bg-pastel-sky/40 overflow-hidden">
-          <img src="${producto.imagen}"
-               alt="${producto.nombre}"
-               loading="lazy"
-               onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
-               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgOpacity}" />
-          <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
-            ${badgeText}
-          </span>
-        </div>
-
-        <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
-          <div>
-            <span class="text-[11px] font-bold text-pink-400 uppercase tracking-wide">${producto.categoria}</span>
-            <h3 class="font-display font-bold text-sm sm:text-base text-gray-800 line-clamp-2 mt-0.5 leading-snug">
-              ${producto.nombre}
-            </h3>
-          </div>
-
-          <div class="mt-3 pt-2.5 border-t border-gray-50">
-            <p class="font-bold text-base sm:text-lg text-gray-900">${formatCOP(producto.precio)}</p>
-            <button type="button" class="mt-2 w-full py-2 px-3 rounded-xl text-xs font-bold transition-colors ${btnClass}">
-              ${btnText}
-            </button>
-          </div>
-        </div>
-      `;
-      productsGrid.appendChild(card);
+    const fragment = document.createDocumentFragment();
+    visibleItems.forEach((producto) => {
+      fragment.appendChild(createProductCard(producto));
     });
+    productsGrid.appendChild(fragment);
+
+    // Control de botón "Mostrar más"
+    if (sorted.length > visibleLimit) {
+      const restantes = sorted.length - visibleLimit;
+      loadMoreBtn.textContent = `Mostrar más productos (${restantes} restantes)`;
+      loadMoreContainer.classList.remove("hidden");
+    } else {
+      loadMoreContainer.classList.add("hidden");
+    }
   };
 
   // Modal Detalle Producto
   const openModal = (producto) => {
+    lastFocusedElement = document.activeElement;
+
     modalImage.src = producto.imagen;
     modalImage.alt = producto.nombre;
     modalImage.onerror = () => {
@@ -285,24 +410,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (producto.disponible) {
       modalBadge.textContent = "Disponible";
-      modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
-      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center gap-2 shadow-md transition";
+      modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center gap-2 shadow-md transition";
       modalWhatsappBtn.textContent = "Pedir por WhatsApp";
     } else {
       modalBadge.textContent = "Agotado";
       modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700";
-      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 flex items-center justify-center gap-2 transition";
+      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-gray-800 bg-gray-200 hover:bg-gray-300 flex items-center justify-center gap-2 transition";
       modalWhatsappBtn.textContent = "Consultar próxima llegada por WhatsApp";
     }
 
     modalWhatsappBtn.href = buildWhatsappUrl(producto);
     modal.style.display = "flex";
     document.body.style.overflow = "hidden";
+    closeModalBtn.focus();
   };
 
   const closeModal = () => {
+    if (modal.style.display === "none") return;
     modal.style.display = "none";
     document.body.style.overflow = "";
+    if (lastFocusedElement) lastFocusedElement.focus();
   };
 
   // =========================================================
@@ -310,6 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================
   const openAdmin = (e) => {
     if (e) e.preventDefault();
+    lastFocusedElement = document.activeElement;
     adminModal.style.display = "flex";
     document.body.style.overflow = "hidden";
 
@@ -317,6 +446,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminLoginView.style.display = "none";
       adminDashboardView.style.display = "flex";
       renderAdminList();
+      adminSearchInput.focus();
     } else {
       adminLoginView.style.display = "flex";
       adminDashboardView.style.display = "none";
@@ -327,8 +457,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const closeAdmin = () => {
+    if (adminModal.style.display === "none") return;
     adminModal.style.display = "none";
     document.body.style.overflow = "";
+    if (lastFocusedElement) lastFocusedElement.focus();
   };
 
   const verifyAdminPin = () => {
@@ -339,6 +471,7 @@ document.addEventListener("DOMContentLoaded", () => {
       adminLoginView.style.display = "none";
       adminDashboardView.style.display = "flex";
       renderAdminList();
+      adminSearchInput.focus();
     } else {
       adminPinError.classList.remove("hidden");
     }
@@ -358,48 +491,51 @@ document.addEventListener("DOMContentLoaded", () => {
         p.seccion.toLowerCase().includes(adminSearchQuery)
     );
 
-    adminListContainer.innerHTML = "";
+    const fragment = document.createDocumentFragment();
 
     filtered.forEach((producto) => {
       const row = document.createElement("div");
       row.className = "py-2.5 flex items-center justify-between gap-3";
       const etiquetaSeccion = producto.seccion === "munecas" ? "Muñecas" : "Juguetería";
 
+      const safeName = escapeHTML(producto.nombre);
+      const safeCategory = escapeHTML(producto.categoria);
+      const safeImg = escapeHTML(producto.imagen);
+
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
-          <img src="${producto.imagen}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
           <div class="truncate">
-            <p class="font-bold text-sm text-gray-800 truncate">${producto.nombre}</p>
-            <p class="text-xs text-gray-500">${formatCOP(producto.precio)} • ${etiquetaSeccion} • ${producto.categoria}</p>
+            <p class="font-bold text-sm text-gray-800 truncate">${safeName}</p>
+            <p class="text-xs text-gray-600">${formatCOP(producto.precio)} • ${etiquetaSeccion} • ${safeCategory}</p>
           </div>
         </div>
 
         <button type="button" data-id="${producto.id}"
+          aria-label="Cambiar disponibilidad de ${safeName}"
           class="toggle-stock-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
             producto.disponible
-              ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-              : "bg-rose-100 text-rose-700 hover:bg-rose-200"
+              ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+              : "bg-rose-100 text-rose-800 hover:bg-rose-200"
           }">
           ${producto.disponible ? "✓ Disponible" : "✕ Agotado"}
         </button>
       `;
 
-      adminListContainer.appendChild(row);
+      const toggleBtn = row.querySelector(".toggle-stock-btn");
+      toggleBtn.addEventListener("click", () => {
+        producto.disponible = !producto.disponible;
+        const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
+        renderAdminList();
+        renderProducts(false);
+        guardarAgotadosRemoto(agotadosIds);
+      });
+
+      fragment.appendChild(row);
     });
 
-    document.querySelectorAll(".toggle-stock-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        const id = Number(e.currentTarget.dataset.id);
-        const item = PRODUCTOS.find((p) => p.id === id);
-        if (item) {
-          item.disponible = !item.disponible;
-          const agotadosIds = PRODUCTOS.filter((p) => !p.disponible).map((p) => p.id);
-          renderAdminList();
-          renderProducts();
-          guardarAgotadosRemoto(agotadosIds);
-        }
-      });
-    });
+    adminListContainer.innerHTML = "";
+    adminListContainer.appendChild(fragment);
   };
 
   // Descargar archivo productos.js actualizado con todos los cambios
@@ -530,26 +666,73 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
     URL.revokeObjectURL(url);
   };
 
-  // Eventos Generales
+  // =========================================================
+  // EVENTOS GENERALES
+  // =========================================================
   sectionTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      sectionTabs.forEach((t) => t.classList.remove("active"));
+      sectionTabs.forEach((t) => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
       tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
       currentSection = tab.dataset.section;
       currentCategory = "Todos";
+      syncUrlParams();
       renderCategoryButtons();
-      renderProducts();
+      renderProducts(true);
     });
   });
 
+  // Buscador con debounce de 180ms
+  let searchDebounce;
   searchInput.addEventListener("input", (e) => {
-    searchQuery = e.target.value.toLowerCase().trim();
-    renderProducts();
+    const rawValue = e.target.value;
+    clearSearchBtn.classList.toggle("hidden", rawValue.length === 0);
+
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+      searchQuery = rawValue.toLowerCase().trim();
+      renderProducts(true);
+    }, 180);
+  });
+
+  clearSearchBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    searchQuery = "";
+    clearSearchBtn.classList.add("hidden");
+    renderProducts(true);
+    searchInput.focus();
   });
 
   availableOnlyToggle.addEventListener("change", (e) => {
     onlyAvailable = e.target.checked;
-    renderProducts();
+    renderProducts(true);
+  });
+
+  sortSelect.addEventListener("change", (e) => {
+    sortBy = e.target.value;
+    renderProducts(true);
+  });
+
+  loadMoreBtn.addEventListener("click", () => {
+    visibleLimit += PAGE_SIZE;
+    renderProducts(false);
+  });
+
+  resetFiltersBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    searchQuery = "";
+    clearSearchBtn.classList.add("hidden");
+    currentCategory = "Todos";
+    onlyAvailable = false;
+    availableOnlyToggle.checked = false;
+    sortBy = "default";
+    sortSelect.value = "default";
+    syncUrlParams();
+    renderCategoryButtons();
+    renderProducts(true);
   });
 
   closeModalBtn.addEventListener("click", closeModal);
@@ -568,16 +751,22 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   adminPinInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") verifyAdminPin();
   });
+
+  let adminSearchDebounce;
   adminSearchInput.addEventListener("input", (e) => {
-    adminSearchQuery = e.target.value.toLowerCase().trim();
-    renderAdminList();
+    clearTimeout(adminSearchDebounce);
+    adminSearchDebounce = setTimeout(() => {
+      adminSearchQuery = e.target.value.toLowerCase().trim();
+      renderAdminList();
+    }, 150);
   });
+
   downloadProductsBtn.addEventListener("click", downloadUpdatedFile);
   resetPreviewBtn.addEventListener("click", () => {
     localStorage.removeItem("metoo_agotados_v2");
     aplicarAgotadosDesdeIds(MODELOS_AGOTADOS);
     renderAdminList();
-    renderProducts();
+    renderProducts(false);
     guardarAgotadosRemoto(MODELOS_AGOTADOS);
   });
 
@@ -588,7 +777,9 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
     }
   });
 
+  // Inicialización
+  loadStateFromUrl();
   renderCategoryButtons();
-  renderProducts();
+  renderProducts(true);
   cargarEstadoRemoto();
 });
