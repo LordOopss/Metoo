@@ -1,0 +1,43 @@
+/* Ocultar barra de scroll en filtros horizontales móviles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Estilos de los botones de categoría */
+.filter-btn {
+  background-color: #ffffff;
+  color: #6b7280;
+  border: 1px solid #fce7f3;
+}
+
+.filter-btn:hover {
+  background-color: #fdf2f8;
+  color: #db2777;
+}
+
+.filter-btn.active {
+  background-color: #f4a2a8;
+  color: #ffffff;
+  border-color: #f4a2a8;
+  box-shadow: 0 2px 6px rgba(244, 162, 168, 0.35);
+}
+
+/* Animación suave del modal */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal {
+  animation: modalPop 0.2s ease-out forwards;
+}
