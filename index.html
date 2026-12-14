@@ -4,12 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Metoo Baby | Catálogo Bebés Reborn</title>
-  <meta name="description" content="Catálogo oficial de Metoo Baby. Bebés Reborn de silicona platino y vinilo siliconado." />
-  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -36,57 +33,64 @@
   </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink selection:text-pastel-text">
+<body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100 shadow-sm">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-xs">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      
       <div class="flex items-center justify-between">
         <a href="#" class="flex items-center gap-2.5 group">
-          <div class="w-10 h-10 rounded-full bg-pastel-pink flex items-center justify-center text-pink-500 font-display font-bold text-xl shadow-inner group-hover:scale-105 transition-transform">
+          <div class="w-10 h-10 rounded-full bg-pastel-pink flex items-center justify-center text-pink-500 font-display font-bold text-xl shadow-inner">
             M
           </div>
           <div>
             <h1 class="font-display font-bold text-xl leading-none text-gray-800">Metoo Baby</h1>
-            <span class="text-xs text-pink-400 font-semibold tracking-wide">Bebés Reborn & Juguetería</span>
+            <span class="text-xs text-pink-400 font-semibold tracking-wide">Bebés Reborn & Silicona</span>
           </div>
         </a>
 
-        <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
-           class="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-100 to-rose-100 text-pink-700 text-xs font-bold hover:opacity-90 transition">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          @metoobaby_
-        </a>
+        <div class="flex items-center gap-2 sm:hidden">
+          <button id="openAdminMobile" title="Administrador" class="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-pink-100 hover:text-pink-600 transition">
+            ⚙️
+          </button>
+          <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pastel-pink text-pink-700 text-xs font-bold">
+            @metoobaby_
+          </a>
+        </div>
       </div>
 
       <!-- Buscador -->
       <div class="relative flex-1 max-w-md">
-        <input type="text" id="searchInput" placeholder="Buscar por código (ej. 045), material o cm..."
+        <input type="text" id="searchInput" placeholder="Buscar por código (ej: 015, 108) o material..."
                class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-50 border border-pink-100 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark focus:bg-white transition" />
         <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
       </div>
 
-      <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
-         class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pastel-pink text-pink-800 text-sm font-bold hover:bg-pastel-pinkDark hover:text-white transition">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        Instagram
-      </a>
+      <!-- Botones Desktop -->
+      <div class="hidden sm:flex items-center gap-2">
+        <button id="openAdminDesktop" class="px-3.5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition flex items-center gap-1.5">
+          <span>⚙️</span> Admin
+        </button>
+        <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pastel-pink text-pink-800 text-sm font-bold hover:bg-pastel-pinkDark hover:text-white transition">
+          Instagram
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- Barra de Filtros y Categorías por Centímetros -->
+  <!-- Filtros por Tamaño (en cm) y Disponibilidad -->
   <section class="max-w-6xl mx-auto px-4 pt-5 pb-3">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      
       <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button data-category="Todos" class="filter-btn active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">Todos (132)</button>
-        <button data-category="30.5 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">30.5 cm (Silicona)</button>
-        <button data-category="33 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">33 cm (Funcional)</button>
-        <button data-category="45.7 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">45.7 cm (Vinilo)</button>
-        <button data-category="55.9 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">55.9 cm (Vinilo)</button>
+        <button data-category="30 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">30 cm • Silicona</button>
+        <button data-category="33 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">33 cm • Funcional</button>
+        <button data-category="46 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">46 cm • Vinilo</button>
+        <button data-category="56 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">56 cm • Vinilo</button>
       </div>
 
       <label class="inline-flex items-center gap-2.5 cursor-pointer select-none self-start md:self-auto">
@@ -95,26 +99,23 @@
         <span class="text-sm font-semibold text-gray-600">Solo disponibles</span>
       </label>
     </div>
+    <p id="resultsCounter" class="text-xs text-gray-400 mt-2 font-semibold"></p>
   </section>
 
   <!-- Grilla de Productos -->
-  <main class="max-w-6xl mx-auto px-4 py-4 pb-16">
+  <main class="max-w-6xl mx-auto px-4 py-3 pb-16">
     <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
 
     <div id="emptyState" class="hidden text-center py-16">
       <p class="text-lg font-display font-bold text-gray-500">No encontramos modelos con ese filtro</p>
-      <p class="text-sm text-gray-400 mt-1">Intenta buscar otro número de modelo o selecciona "Todos".</p>
+      <p class="text-sm text-gray-400 mt-1">Intenta buscar otro número de modelo o limpia los filtros.</p>
     </div>
   </main>
 
-  <!-- Modal de Detalle -->
+  <!-- Modal Detalle Producto -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-modal">
-      
-      <button id="closeModalBtn" aria-label="Cerrar"
-              class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-md transition">
-        ✕
-      </button>
+      <button id="closeModalBtn" aria-label="Cerrar" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-md transition">✕</button>
 
       <div class="bg-pastel-sky/50 aspect-square max-h-80 w-full flex items-center justify-center overflow-hidden relative">
         <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
@@ -125,18 +126,68 @@
         <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-pink-500"></span>
         <h2 id="modalTitle" class="font-display font-bold text-2xl text-gray-800 mt-1"></h2>
         <p id="modalPrice" class="text-xl font-bold text-emerald-600 mt-1"></p>
-        
         <p id="modalDescription" class="text-sm text-gray-600 mt-3 leading-relaxed"></p>
         
         <div class="mt-4 p-3 rounded-2xl bg-pastel-cream border border-pink-100 text-xs text-gray-600 flex items-center gap-2">
-          <span class="font-bold text-gray-800">Especificaciones:</span>
+          <span class="font-bold text-gray-800">Ficha:</span>
           <span id="modalSpecs"></span>
         </div>
 
         <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
-           class="mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 shadow-md transition">
-        </a>
+           class="mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 shadow-md transition"></a>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL DE ADMINISTRADOR -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-modal">
+      
+      <!-- Header Admin -->
+      <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-pastel-cream">
+        <div>
+          <h2 class="font-display font-bold text-xl text-gray-800">Panel de Inventario • Metoo Baby</h2>
+          <p class="text-xs text-gray-500">Marca los modelos agotados o disponibles y descarga tu archivo actualizado.</p>
+        </div>
+        <button id="closeAdminBtn" class="w-9 h-9 rounded-full bg-white text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-xs">✕</button>
+      </div>
+
+      <!-- Pantalla Login PIN -->
+      <div id="adminLoginView" class="p-8 text-center flex flex-col items-center justify-center">
+        <div class="w-12 h-12 rounded-full bg-pastel-pink text-pink-600 flex items-center justify-center text-xl mb-3">🔒</div>
+        <h3 class="font-display font-bold text-lg text-gray-800">Acceso solo para administradora</h3>
+        <p class="text-xs text-gray-500 mt-1 mb-4">Ingresa tu clave numérica para gestionar el stock</p>
+        <input type="password" id="adminPinInput" placeholder="Clave (por defecto: 1234)"
+               class="w-56 text-center px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark text-sm mb-3" />
+        <p id="adminPinError" class="text-xs text-red-500 font-semibold hidden mb-3">Clave incorrecta</p>
+        <button id="adminLoginBtn" class="px-6 py-2.5 rounded-xl bg-pastel-pinkDark text-white font-bold text-sm hover:opacity-90 transition">
+          Entrar al Panel
+        </button>
+      </div>
+
+      <!-- Pantalla Gestión Stock -->
+      <div id="adminDashboardView" class="hidden flex-col flex-1 overflow-hidden">
+        <!-- Buscador interno Admin -->
+        <div class="p-4 bg-gray-50 border-b border-gray-100 flex flex-col sm:flex-row gap-3 justify-between items-center">
+          <input type="text" id="adminSearchInput" placeholder="Filtrar modelo (ej: 007, 30 cm, 115)..."
+                 class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark" />
+          <div class="text-xs font-bold text-gray-600" id="adminStats"></div>
+        </div>
+
+        <!-- Lista de modelos -->
+        <div id="adminListContainer" class="flex-1 overflow-y-auto p-4 divide-y divide-gray-100"></div>
+
+        <!-- Footer Exportar -->
+        <div class="p-4 border-t border-gray-100 bg-pastel-cream flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-[11px] text-gray-500 leading-tight">
+            <strong>¿Cómo aplicar los cambios a todos tus clientes?</strong> Descarga el archivo <code>productos.js</code> y súbelo a tu repositorio en GitHub reemplazando el anterior.
+          </p>
+          <button id="downloadProductsBtn" class="w-full sm:w-auto whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            ⬇️ Descargar productos.js
+          </button>
+        </div>
+      </div>
+
     </div>
   </div>
 
