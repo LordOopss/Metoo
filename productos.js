@@ -1,71 +1,66 @@
-// CONFIGURACIÓN DE LA TIENDA
+// =========================================================
+// 1. CONFIGURACIÓN GENERAL DE LA TIENDA
+// =========================================================
 const TIENDA_CONFIG = {
-  // Reemplaza los ceros con tu número de WhatsApp real en Colombia (ej: 573001234567)
-  whatsappNumero: "+573006730679",
-  nombreTienda: "Metoo Baby"
+  whatsappNumero: "573006730679", // Reemplaza con tu número real (ej: 573101234567)
+  nombreTienda: "Metoo Baby",
+  adminPin: "1234" // Cambia esta clave para proteger tu pestaña Admin
 };
 
-// CATÁLOGO DE PRODUCTOS
-// Para agregar uno nuevo, copia y pega un bloque { ... }, cambia el id y los datos.
-const PRODUCTOS = [
-  {
-    id: 1,
-    nombre: "Muñeca Metoo Angela Conejita Rosa",
-    categoria: "Peluches/Muñecas",
-    precio: 85000,
-    disponible: true,
-    imagen: "img/muneca-angela.jpg",
-    descripcion: "Muñeca de trapo original Metoo modelo Angela. Ultra suave, hipoalergénica y perfecta como muñeca de apego desde el nacimiento.",
-    especificaciones: "33 cm de alto • 0+ meses • Felpa suave lavable"
-  },
-  {
-    id: 2,
-    nombre: "Sonajero Sensorial Conejito Pastel",
-    categoria: "Bebés",
-    precio: 38000,
-    disponible: true,
-    imagen: "img/sonajero-conejito.jpg",
-    descripcion: "Sonajero ligero de fácil agarre para manitas pequeñas. Estimula el oído y el tacto con texturas suaves y cascabel interno delicado.",
-    especificaciones: "16 cm • 0 a 18 meses • Algodón orgánico"
-  },
-  {
-    id: 3,
-    nombre: "Set Bloques Didácticos de Madera Pastel",
-    categoria: "Niños",
-    precio: 72000,
-    disponible: true,
-    imagen: "img/bloques-madera.jpg",
-    descripcion: "30 piezas de madera natural pintadas con tintes no tóxicos en tonos pastel. Ideal para desarrollar motricidad fina y creatividad.",
-    especificaciones: "30 piezas • 2+ años • Incluye bolsa de tela"
-  },
-  {
-    id: 4,
-    nombre: "Muñeca Metoo Sweet Panda",
-    categoria: "Niñas",
-    precio: 89000,
-    disponible: false,
-    imagen: "img/muneca-panda.jpg",
-    descripcion: "Adorable muñeca de trapo con gorrito de panda y vestido de tul. Incluye bolsa de regalo original de la marca.",
-    especificaciones: "35 cm de alto • Todas las edades • Edición especial"
-  },
-  {
-    id: 5,
-    nombre: "Gimnasio de Actividades Nube y Estrellas",
-    categoria: "Bebés",
-    precio: 165000,
-    disponible: true,
-    imagen: "img/gimnasio-bebe.jpg",
-    descripcion: "Tapete acolchado con arcos suaves y 4 juguetes colgantes desmontables con espejo seguro y mordedor de silicona.",
-    especificaciones: "85 x 85 cm • 0 a 12 meses • Lavable en máquina"
-  },
-  {
-    id: 6,
-    nombre: "Carrito de Arrastre Zorro del Bosque",
-    categoria: "Niños",
-    precio: 64000,
-    disponible: false,
-    imagen: "img/carrito-arrastre.jpg",
-    descripcion: "Juguete de arrastre en madera con ruedas silenciosas de goma. Acompaña los primeros pasos fomentando el equilibrio.",
-    especificaciones: "18 x 14 cm • 12+ meses • Madera certificada"
+// =========================================================
+// 2. LISTA DE MODELOS AGOTADOS (Ej: [5, 19, 104])
+// Puedes editarla aquí o desde el botón "Admin" en la web
+// =========================================================
+const MODELOS_AGOTADOS = [];
+
+// =========================================================
+// 3. GENERACIÓN AUTOMÁTICA DE LOS 132 MODELOS DEL CATÁLOGO
+// =========================================================
+const PRODUCTOS = [];
+
+for (let i = 1; i <= 132; i++) {
+  const num = String(i).padStart(3, "0");
+  let categoria = "";
+  let carpeta = "";
+  let precio = 0;
+  let descripcion = "";
+  let especificaciones = "";
+
+  if (i >= 1 && i <= 21) {
+    categoria = "30 cm";
+    carpeta = "12_pulgadas";
+    precio = 980000;
+    descripcion = "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, con detalles anatómicos y apariencia muy parecida a un bebé real.";
+    especificaciones = "30 cm • Silicona platino súper flexible";
+  } else if (i >= 22 && i <= 42) {
+    categoria = "33 cm";
+    carpeta = "13_pulgadas";
+    precio = 1100000;
+    descripcion = "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le puede dar agua en su biberón y hace chichí.";
+    especificaciones = "33 cm • Silicona platino funcional (toma agua y hace chichí)";
+  } else if (i >= 43 && i <= 103) {
+    categoria = "46 cm";
+    carpeta = "18_pulgadas";
+    precio = 430000;
+    descripcion = "Bebé Reborn en vinilo siliconado, suave al tacto, acabado realista pintado a mano y cabello sintético injertado.";
+    especificaciones = "46 cm • Vinilo siliconado suave • Cabello sintético";
+  } else {
+    categoria = "56 cm";
+    carpeta = "22_pulgadas";
+    precio = 450000;
+    descripcion = "Bebé Reborn tamaño recién nacido grande en vinilo siliconado, suave al tacto, acabado realista y cabello sintético.";
+    especificaciones = "56 cm • Vinilo siliconado suave • Cabello sintético";
   }
-];
+
+  PRODUCTOS.push({
+    id: i,
+    codigo: num,
+    nombre: `Bebé Reborn Modelo #${num} (${categoria})`,
+    categoria: categoria,
+    precio: precio,
+    disponible: !MODELOS_AGOTADOS.includes(i),
+    imagen: `img/${carpeta}/${num}_modelo_${num}.jpg`,
+    descripcion: descripcion,
+    especificaciones: especificaciones
+  });
+}
