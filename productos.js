@@ -1,7 +1,7 @@
 // CONFIGURACIÓN DE LA TIENDA
 const TIENDA_CONFIG = {
   // Reemplaza los ceros con tu número de WhatsApp real en Colombia (ej: 573001234567)
-  whatsappNumero: "573000000000",
+  whatsappNumero: "+573006730679",
   nombreTienda: "Metoo Baby"
 };
 
