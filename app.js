@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const availableOnlyToggle = document.getElementById("availableOnlyToggle");
   const sortSelect = document.getElementById("sortSelect");
   const sectionTabs = document.querySelectorAll(".section-tab");
+  const toastNotification = document.getElementById("toastNotification");
 
   // Referencias Modal Producto
   const modal = document.getElementById("productModal");
@@ -29,11 +30,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalImage = document.getElementById("modalImage");
   const modalBadge = document.getElementById("modalBadge");
   const modalCategory = document.getElementById("modalCategory");
+  const modalCode = document.getElementById("modalCode");
   const modalTitle = document.getElementById("modalTitle");
   const modalPrice = document.getElementById("modalPrice");
   const modalDescription = document.getElementById("modalDescription");
   const modalSpecs = document.getElementById("modalSpecs");
   const modalWhatsappBtn = document.getElementById("modalWhatsappBtn");
+  const modalAddToCartBtn = document.getElementById("modalAddToCartBtn");
+  const modalShareBtn = document.getElementById("modalShareBtn");
+
+  // Referencias Lista de Pedido (Carrito)
+  const cartModal = document.getElementById("cartModal");
+  const openCartDesktop = document.getElementById("openCartDesktop");
+  const openCartMobile = document.getElementById("openCartMobile");
+  const openCartFloatingBtn = document.getElementById("openCartFloatingBtn");
+  const closeCartBtn = document.getElementById("closeCartBtn");
+  const cartCountDesktop = document.getElementById("cartCountDesktop");
+  const cartCountMobile = document.getElementById("cartCountMobile");
+  const floatingCartBar = document.getElementById("floatingCartBar");
+  const floatingCartSummary = document.getElementById("floatingCartSummary");
+  const floatingCartTotal = document.getElementById("floatingCartTotal");
+  const cartItemsContainer = document.getElementById("cartItemsContainer");
+  const cartFooter = document.getElementById("cartFooter");
+  const cartModalTotal = document.getElementById("cartModalTotal");
+  const cartConsultNote = document.getElementById("cartConsultNote");
+  const clearCartBtn = document.getElementById("clearCartBtn");
+  const sendCartWhatsappBtn = document.getElementById("sendCartWhatsappBtn");
 
   // Referencias Modal Admin
   const adminModal = document.getElementById("adminModal");
@@ -94,6 +116,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let adminSearchQuery = "";
   let isAdminAuthenticated = false;
   let lastFocusedElement = null;
+  let currentModalProduct = null;
+  let cart = []; // Array de { id, qty }
 
   // Utilidad para sanitizar cadenas antes de inyectar en HTML
   const escapeHTML = (str) =>
@@ -105,6 +129,23 @@ document.addEventListener("DOMContentLoaded", () => {
       "'": "&#39;"
     }[match]));
 
+  // Normalizar texto (minúsculas y sin tildes) para búsquedas tolerantes
+  const normalizeText = (str) =>
+    String(str ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
+
+  let toastTimer = null;
+  const showToast = (msg) => {
+    toastNotification.textContent = msg;
+    toastNotification.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastNotification.classList.add("hidden");
+    }, 2200);
+  };
+
   const aplicarAgotadosDesdeIds = (ids) => {
     const setAgotados = new Set(Array.isArray(ids) ? ids.map(Number) : []);
     PRODUCTOS.forEach((p) => {
@@ -112,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  // Cargar caché local primero para respuesta instantánea
+  // Cargar caché local de agotados
   try {
     const savedOutOfStock = localStorage.getItem("metoo_agotados_v2");
     if (savedOutOfStock) {
@@ -124,6 +165,23 @@ document.addEventListener("DOMContentLoaded", () => {
   } catch (e) {
     localStorage.removeItem("metoo_agotados_v2");
   }
+
+  // Cargar lista de pedido guardada
+  try {
+    const savedCart = localStorage.getItem("metoo_cart_v1");
+    if (savedCart) {
+      const parsed = JSON.parse(savedCart);
+      if (Array.isArray(parsed)) {
+        cart = parsed.filter((item) => item && typeof item.id === "number" && item.qty > 0);
+      }
+    }
+  } catch (e) {
+    localStorage.removeItem("metoo_cart_v1");
+  }
+
+  const saveCart = () => {
+    localStorage.setItem("metoo_cart_v1", JSON.stringify(cart));
+  };
 
   const cargarEstadoRemoto = async () => {
     if (!supabaseClient) return;
@@ -138,6 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
         aplicarAgotadosDesdeIds(data.agotados_ids);
         localStorage.setItem("metoo_agotados_v2", JSON.stringify(data.agotados_ids));
         renderProducts(false);
+        updateCartUI();
         if (isAdminAuthenticated) renderAdminList();
       }
     } catch (err) {
@@ -182,13 +241,190 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildWhatsappUrl = (producto) => {
     const precioTexto = formatCOP(producto.precio);
     const mensaje = producto.disponible
-      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este producto:\n\n• *Producto:* ${producto.nombre}\n• *Detalles:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
-      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este producto agotado en el catálogo:\n\n• *Producto:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
+      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este producto:
+
+• *Producto:* ${producto.nombre} (${producto.codigo})
+• *Detalles:* ${producto.especificaciones}
+• *Valor:* ${precioTexto}
+
+¿Me confirman disponibilidad y envío?`
+      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este producto agotado en el catálogo:
+
+• *Producto:* ${producto.nombre} (${producto.codigo})
+
+¿Cuándo vuelve a estar disponible?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
 
-  const syncUrlParams = () => {
+  const buildCartWhatsappUrl = () => {
+    if (cart.length === 0) return "#";
+
+    let total = 0;
+    let hasConsult = false;
+    const lines = cart.map((entry, idx) => {
+      const prod = PRODUCTOS.find((p) => p.id === entry.id);
+      if (!prod) return "";
+      const subtotal = prod.precio > 0 ? prod.precio * entry.qty : 0;
+      if (prod.precio > 0) {
+        total += subtotal;
+      } else {
+        hasConsult = true;
+      }
+      const priceLabel = prod.precio > 0 ? formatCOP(subtotal) : "Consultar precio";
+      const statusNote = prod.disponible ? "" : " [Agotado - consultar llegada]";
+      return `${idx + 1}. *${prod.nombre}* (${prod.codigo}) x${entry.qty} — ${priceLabel}${statusNote}`;
+    }).filter(Boolean);
+
+    const totalText = hasConsult
+      ? `${formatCOP(total)} (+ productos por cotizar)`
+      : formatCOP(total);
+
+    const mensaje = `¡Hola ${TIENDA_CONFIG.nombreTienda}! Quiero cotizar y pedir los siguientes productos:
+
+${lines.join("
+")}
+
+• *Total estimado:* ${totalText}
+
+¿Me confirman disponibilidad y costo de envío?`;
+
+    return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
+  };
+
+  // =========================================================
+  // GESTIÓN DE LISTA DE PEDIDO (CARRITO)
+  // =========================================================
+  const addToCart = (productId) => {
+    const existing = cart.find((item) => item.id === productId);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ id: productId, qty: 1 });
+    }
+    saveCart();
+    updateCartUI();
+    showToast("Agregado a tu lista de pedido ✓");
+  };
+
+  const updateCartQty = (productId, delta) => {
+    const idx = cart.findIndex((item) => item.id === productId);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) {
+      cart.splice(idx, 1);
+    }
+    saveCart();
+    updateCartUI();
+    renderCartModal();
+  };
+
+  const updateCartUI = () => {
+    const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+    let totalAmount = 0;
+    cart.forEach((entry) => {
+      const prod = PRODUCTOS.find((p) => p.id === entry.id);
+      if (prod && prod.precio > 0) {
+        totalAmount += prod.precio * entry.qty;
+      }
+    });
+
+    cartCountDesktop.textContent = String(totalQty);
+    cartCountMobile.textContent = String(totalQty);
+
+    if (totalQty > 0) {
+      floatingCartBar.classList.remove("hidden");
+      floatingCartSummary.textContent =
+        totalQty === 1 ? "1 producto en tu lista" : `${totalQty} productos en tu lista`;
+      floatingCartTotal.textContent = `Total estimado: ${formatCOP(totalAmount)}`;
+    } else {
+      floatingCartBar.classList.add("hidden");
+    }
+  };
+
+  const renderCartModal = () => {
+    cartItemsContainer.innerHTML = "";
+
+    if (cart.length === 0) {
+      cartFooter.classList.add("hidden");
+      cartItemsContainer.innerHTML = `
+        <div class="py-12 text-center">
+          <p class="font-display font-bold text-base text-gray-600">Tu lista de pedido está vacía</p>
+          <p class="text-xs text-gray-500 mt-1">Toca el botón "+" en cualquier tarjeta o dentro del producto para agregarlo aquí.</p>
+        </div>
+      `;
+      return;
+    }
+
+    cartFooter.classList.remove("hidden");
+    let totalAmount = 0;
+    let hasConsult = false;
+
+    const fragment = document.createDocumentFragment();
+    cart.forEach((entry) => {
+      const prod = PRODUCTOS.find((p) => p.id === entry.id);
+      if (!prod) return;
+
+      if (prod.precio > 0) {
+        totalAmount += prod.precio * entry.qty;
+      } else {
+        hasConsult = true;
+      }
+
+      const row = document.createElement("div");
+      row.className = "py-3 flex items-center justify-between gap-3";
+
+      const safeName = escapeHTML(prod.nombre);
+      const safeImg = escapeHTML(prod.imagen);
+      const unitPrice = prod.precio > 0 ? formatCOP(prod.precio * entry.qty) : "Consultar";
+
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${safeImg}" alt="${safeName}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-12 h-12 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-gray-800 truncate">${safeName}</p>
+            <p class="text-xs font-semibold text-emerald-700">${unitPrice}</p>
+            ${!prod.disponible ? '<span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Agotado</span>' : ""}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-action="dec" aria-label="Disminuir cantidad" class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm flex items-center justify-center cursor-pointer">-</button>
+          <span class="w-6 text-center text-xs font-bold text-gray-800">${entry.qty}</span>
+          <button type="button" data-action="inc" aria-label="Aumentar cantidad" class="w-7 h-7 rounded-full bg-pastel-pink hover:bg-pastel-pinkDark hover:text-white text-pink-800 font-bold text-sm flex items-center justify-center cursor-pointer">+</button>
+        </div>
+      `;
+
+      row.querySelector('[data-action="dec"]').addEventListener("click", () => updateCartQty(prod.id, -1));
+      row.querySelector('[data-action="inc"]').addEventListener("click", () => updateCartQty(prod.id, 1));
+      fragment.appendChild(row);
+    });
+
+    cartItemsContainer.appendChild(fragment);
+    cartModalTotal.textContent = totalAmount > 0 ? formatCOP(totalAmount) : "Por cotizar";
+    cartConsultNote.classList.toggle("hidden", !hasConsult);
+    sendCartWhatsappBtn.href = buildCartWhatsappUrl();
+  };
+
+  const openCartModal = () => {
+    lastFocusedElement = document.activeElement;
+    renderCartModal();
+    cartModal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+    closeCartBtn.focus();
+  };
+
+  const closeCartModal = () => {
+    if (cartModal.style.display === "none") return;
+    cartModal.style.display = "none";
+    document.body.style.overflow = "";
+    if (lastFocusedElement) lastFocusedElement.focus();
+  };
+
+  // =========================================================
+  // SINCRONIZACIÓN DE URL Y DEEP LINKING DE PRODUCTO
+  // =========================================================
+  const syncUrlParams = (productCode = null) => {
     const url = new URL(window.location);
     url.searchParams.set("seccion", currentSection);
     if (currentCategory !== "Todos") {
@@ -196,6 +432,13 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       url.searchParams.delete("categoria");
     }
+
+    if (productCode) {
+      url.searchParams.set("producto", productCode);
+    } else {
+      url.searchParams.delete("producto");
+    }
+
     window.history.replaceState({}, "", url);
   };
 
@@ -203,15 +446,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
     const secParam = params.get("seccion");
     const catParam = params.get("categoria");
+    const prodParam = params.get("producto");
 
     if (secParam && SECCIONES_CONFIG[secParam]) {
       currentSection = secParam;
-      sectionTabs.forEach((t) => {
-        const isActive = t.dataset.section === currentSection;
-        t.classList.toggle("active", isActive);
-        t.setAttribute("aria-selected", String(isActive));
-      });
     }
+
+    if (prodParam) {
+      const targetProd = PRODUCTOS.find(
+        (p) => p.codigo.toLowerCase() === prodParam.toLowerCase() || String(p.id) === prodParam
+      );
+      if (targetProd) {
+        currentSection = targetProd.seccion;
+        setTimeout(() => openModal(targetProd, false), 50);
+      }
+    }
+
+    sectionTabs.forEach((t) => {
+      const isActive = t.dataset.section === currentSection;
+      t.classList.toggle("active", isActive);
+      t.setAttribute("aria-selected", String(isActive));
+    });
 
     if (catParam && SECCIONES_CONFIG[currentSection]?.includes(catParam)) {
       currentCategory = catParam;
@@ -255,7 +510,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const copy = [...list];
 
     if (sortBy === "price-asc") {
-      // Enviar productos con precio 0 ("Consultar precio") al final
       return copy.sort((a, b) => {
         const priceA = a.precio > 0 ? a.precio : Number.MAX_SAFE_INTEGER;
         const priceB = b.precio > 0 ? b.precio : Number.MAX_SAFE_INTEGER;
@@ -316,6 +570,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
           ${badgeText}
         </span>
+        <button type="button" class="quick-add-btn absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 hover:bg-pastel-pinkDark text-pink-700 hover:text-white font-bold text-base shadow-sm flex items-center justify-center transition cursor-pointer"
+                title="Agregar a mi pedido" aria-label="Agregar ${safeName} a mi pedido">
+          +
+        </button>
       </div>
 
       <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
@@ -334,6 +592,13 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
     `;
+
+    const quickAddBtn = card.querySelector(".quick-add-btn");
+    quickAddBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      addToCart(producto.id);
+    });
+
     return card;
   };
 
@@ -344,16 +609,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const sectionProducts = PRODUCTOS.filter((item) => item.seccion === currentSection);
+    const normalizedQuery = normalizeText(searchQuery);
 
     const filtered = sectionProducts.filter((item) => {
       const matchesCategory = currentCategory === "Todos" || item.categoria === currentCategory;
       const matchesSearch =
-        !searchQuery ||
-        item.nombre.toLowerCase().includes(searchQuery) ||
-        item.codigo.toLowerCase().includes(searchQuery) ||
-        item.categoria.toLowerCase().includes(searchQuery) ||
-        item.descripcion.toLowerCase().includes(searchQuery) ||
-        item.especificaciones.toLowerCase().includes(searchQuery);
+        !normalizedQuery ||
+        normalizeText(item.nombre).includes(normalizedQuery) ||
+        normalizeText(item.codigo).includes(normalizedQuery) ||
+        normalizeText(item.categoria).includes(normalizedQuery) ||
+        normalizeText(item.descripcion).includes(normalizedQuery) ||
+        normalizeText(item.especificaciones).includes(normalizedQuery);
       const matchesAvailability = !onlyAvailable || item.disponible;
 
       return matchesCategory && matchesSearch && matchesAvailability;
@@ -381,7 +647,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     productsGrid.appendChild(fragment);
 
-    // Control de botón "Mostrar más"
     if (sorted.length > visibleLimit) {
       const restantes = sorted.length - visibleLimit;
       loadMoreBtn.textContent = `Mostrar más productos (${restantes} restantes)`;
@@ -392,8 +657,9 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Modal Detalle Producto
-  const openModal = (producto) => {
+  const openModal = (producto, updateUrl = true) => {
     lastFocusedElement = document.activeElement;
+    currentModalProduct = producto;
 
     modalImage.src = producto.imagen;
     modalImage.alt = producto.nombre;
@@ -403,6 +669,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     modalCategory.textContent = producto.categoria;
+    modalCode.textContent = `Ref: ${producto.codigo}`;
     modalTitle.textContent = producto.nombre;
     modalPrice.textContent = formatCOP(producto.precio);
     modalDescription.textContent = producto.descripcion;
@@ -411,16 +678,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (producto.disponible) {
       modalBadge.textContent = "Disponible";
       modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
-      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center gap-2 shadow-md transition";
+      modalWhatsappBtn.className = "w-full sm:w-auto flex-1 py-3 px-4 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center gap-2 shadow-md transition";
       modalWhatsappBtn.textContent = "Pedir por WhatsApp";
     } else {
       modalBadge.textContent = "Agotado";
       modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700";
-      modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-gray-800 bg-gray-200 hover:bg-gray-300 flex items-center justify-center gap-2 transition";
-      modalWhatsappBtn.textContent = "Consultar próxima llegada por WhatsApp";
+      modalWhatsappBtn.className = "w-full sm:w-auto flex-1 py-3 px-4 rounded-2xl font-bold text-sm text-gray-800 bg-gray-200 hover:bg-gray-300 flex items-center justify-center gap-2 transition";
+      modalWhatsappBtn.textContent = "Consultar llegada";
     }
 
     modalWhatsappBtn.href = buildWhatsappUrl(producto);
+    if (updateUrl) syncUrlParams(producto.codigo);
+
     modal.style.display = "flex";
     document.body.style.overflow = "hidden";
     closeModalBtn.focus();
@@ -430,6 +699,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modal.style.display === "none") return;
     modal.style.display = "none";
     document.body.style.overflow = "";
+    currentModalProduct = null;
+    syncUrlParams();
     if (lastFocusedElement) lastFocusedElement.focus();
   };
 
@@ -482,13 +753,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const agotadosCount = PRODUCTOS.length - disponiblesCount;
     adminStats.textContent = `Disp: ${disponiblesCount} | Agot: ${agotadosCount}`;
 
+    const normalizedAdminQuery = normalizeText(adminSearchQuery);
     const filtered = PRODUCTOS.filter(
       (p) =>
-        !adminSearchQuery ||
-        p.nombre.toLowerCase().includes(adminSearchQuery) ||
-        p.codigo.toLowerCase().includes(adminSearchQuery) ||
-        p.categoria.toLowerCase().includes(adminSearchQuery) ||
-        p.seccion.toLowerCase().includes(adminSearchQuery)
+        !normalizedAdminQuery ||
+        normalizeText(p.nombre).includes(normalizedAdminQuery) ||
+        normalizeText(p.codigo).includes(normalizedAdminQuery) ||
+        normalizeText(p.categoria).includes(normalizedAdminQuery) ||
+        normalizeText(p.seccion).includes(normalizedAdminQuery)
     );
 
     const fragment = document.createDocumentFragment();
@@ -693,7 +965,7 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
 
     clearTimeout(searchDebounce);
     searchDebounce = setTimeout(() => {
-      searchQuery = rawValue.toLowerCase().trim();
+      searchQuery = rawValue.trim();
       renderProducts(true);
     }, 180);
   });
@@ -735,9 +1007,45 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
     renderProducts(true);
   });
 
+  // Eventos Modal Producto
   closeModalBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
     if (e.target === modal) closeModal();
+  });
+
+  modalAddToCartBtn.addEventListener("click", () => {
+    if (currentModalProduct) {
+      addToCart(currentModalProduct.id);
+    }
+  });
+
+  modalShareBtn.addEventListener("click", async () => {
+    if (!currentModalProduct) return;
+    const shareUrl = new URL(window.location);
+    shareUrl.searchParams.set("seccion", currentModalProduct.seccion);
+    shareUrl.searchParams.set("producto", currentModalProduct.codigo);
+
+    try {
+      await navigator.clipboard.writeText(shareUrl.toString());
+      showToast("Enlace del producto copiado 📋");
+    } catch {
+      showToast("Copia el enlace desde la barra superior");
+    }
+  });
+
+  // Eventos Lista de Pedido
+  if (openCartDesktop) openCartDesktop.addEventListener("click", openCartModal);
+  if (openCartMobile) openCartMobile.addEventListener("click", openCartModal);
+  if (openCartFloatingBtn) openCartFloatingBtn.addEventListener("click", openCartModal);
+  closeCartBtn.addEventListener("click", closeCartModal);
+  cartModal.addEventListener("click", (e) => {
+    if (e.target === cartModal) closeCartModal();
+  });
+  clearCartBtn.addEventListener("click", () => {
+    cart = [];
+    saveCart();
+    updateCartUI();
+    renderCartModal();
   });
 
   // Eventos Admin
@@ -756,7 +1064,7 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   adminSearchInput.addEventListener("input", (e) => {
     clearTimeout(adminSearchDebounce);
     adminSearchDebounce = setTimeout(() => {
-      adminSearchQuery = e.target.value.toLowerCase().trim();
+      adminSearchQuery = e.target.value.trim();
       renderAdminList();
     }, 150);
   });
@@ -773,6 +1081,7 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeModal();
+      closeCartModal();
       closeAdmin();
     }
   });
@@ -781,5 +1090,6 @@ JUGUETERIA_ITEMS.forEach((item, idx) => {
   loadStateFromUrl();
   renderCategoryButtons();
   renderProducts(true);
+  updateCartUI();
   cargarEstadoRemoto();
 });

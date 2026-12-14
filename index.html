@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metoo Baby | Muñecas y Juguetería</title>
+  <title>Metoo Baby | Muñecas Reborn y Juguetería</title>
+  <meta name="description" content="Catálogo oficial de Metoo Baby. Bebés Reborn en silicona y vinilo, muñecas interactivas y juguetería infantil con envíos y pedidos directos por WhatsApp." />
+
+  <!-- Open Graph / Vista previa al compartir en WhatsApp e Instagram -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Metoo Baby | Muñecas Reborn y Juguetería" />
+  <meta property="og:description" content="Explora nuestro catálogo de bebés Reborn, muñecas interactivas y juguetería. Consulta disponibilidad y pide directo por WhatsApp." />
+  <meta property="og:image" content="img/12_pulgadas/001_modelo_001.jpg" />
+
+  <!-- Favicon SVG inline -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23FDE8E9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23DB2777'%3EM%3C/text%3E%3C/svg%3E" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
@@ -39,7 +50,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-xs">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center justify-between">
-        <a href="#" class="flex items-center gap-2.5 group">
+        <a href="#" id="brandHomeLink" class="flex items-center gap-2.5 group">
           <div class="w-10 h-10 rounded-full bg-pastel-pink flex items-center justify-center text-pink-600 font-display font-bold text-xl shadow-inner">
             M
           </div>
@@ -50,8 +61,11 @@
         </a>
 
         <div class="flex items-center gap-2 sm:hidden">
+          <button type="button" id="openCartMobile" aria-label="Abrir lista de pedido" class="relative px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition cursor-pointer flex items-center gap-1">
+            🛍️ <span id="cartCountMobile">0</span>
+          </button>
           <button type="button" id="openAdminMobile" title="Administrador" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-pink-100 hover:text-pink-600 transition cursor-pointer">
-            ⚙️ Admin
+            ⚙️
           </button>
           <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pastel-pink text-pink-800 text-xs font-bold">
@@ -75,6 +89,10 @@
 
       <!-- Botones Desktop -->
       <div class="hidden sm:flex items-center gap-2">
+        <button type="button" id="openCartDesktop" class="relative px-3.5 py-2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-1.5 cursor-pointer">
+          <span aria-hidden="true">🛍️</span> Mi Pedido
+          <span id="cartCountDesktop" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] leading-none">0</span>
+        </button>
         <button type="button" id="openAdminDesktop" class="px-3.5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition flex items-center gap-1.5 cursor-pointer">
           <span aria-hidden="true">⚙️</span> Admin
         </button>
@@ -107,7 +125,7 @@
         <div class="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-pastel-cream to-transparent md:hidden"></div>
       </div>
 
-      <!-- Barra secundaria: Disponibilidad, Ordenar por precio y Contador -->
+      <!-- Barra secundaria: Disponibilidad, Ordenar y Contador -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap items-center gap-4">
           <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
@@ -133,10 +151,10 @@
   </section>
 
   <!-- Grilla de Productos -->
-  <main class="max-w-6xl mx-auto px-4 py-3 pb-16">
+  <main class="max-w-6xl mx-auto px-4 py-3 pb-24">
     <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
 
-    <!-- Botón Cargar Más (Paginación incremental) -->
+    <!-- Botón Cargar Más -->
     <div id="loadMoreContainer" class="hidden mt-8 text-center">
       <button type="button" id="loadMoreBtn" class="px-6 py-2.5 rounded-full bg-white border border-pink-200 text-pink-700 font-display font-bold text-sm hover:bg-pastel-pink transition shadow-2xs cursor-pointer">
         Mostrar más productos
@@ -153,29 +171,88 @@
     </div>
   </main>
 
+  <!-- Barra Flotante de Pedido (visible cuando hay productos en lista) -->
+  <div id="floatingCartBar" class="hidden fixed bottom-4 inset-x-4 z-30 max-w-xl mx-auto bg-white/95 backdrop-blur-md border border-emerald-200 shadow-lg rounded-2xl px-4 py-3 flex items-center justify-between gap-3 animate-modal">
+    <div class="min-w-0">
+      <p class="text-xs font-bold text-gray-800 truncate" id="floatingCartSummary">0 productos en tu lista</p>
+      <p class="text-xs font-semibold text-emerald-700" id="floatingCartTotal">Total estimado: $0</p>
+    </div>
+    <button type="button" id="openCartFloatingBtn" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+      Ver y Cotizar
+    </button>
+  </div>
+
+  <!-- Toast de Notificación -->
+  <div id="toastNotification" role="status" aria-live="polite" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg pointer-events-none"></div>
+
   <!-- Modal Detalle Producto -->
   <div id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display: none;" class="fixed inset-0 z-50 items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-modal">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl relative animate-modal">
       <button type="button" id="closeModalBtn" aria-label="Cerrar detalle del producto" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-700 hover:text-gray-950 flex items-center justify-center shadow-md transition cursor-pointer">✕</button>
 
-      <div class="bg-pastel-sky/50 aspect-square max-h-80 w-full flex items-center justify-center overflow-hidden relative">
+      <div class="bg-pastel-sky/50 aspect-square max-h-72 sm:max-h-80 w-full flex items-center justify-center overflow-hidden relative">
         <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
         <span id="modalBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-xs"></span>
+        <button type="button" id="modalShareBtn" aria-label="Copiar enlace del producto" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1">
+          🔗 Compartir
+        </button>
       </div>
 
-      <div class="p-6">
-        <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-pink-600"></span>
-        <h2 id="modalTitle" class="font-display font-bold text-2xl text-gray-800 mt-1"></h2>
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+          <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-pink-600"></span>
+          <span id="modalCode" class="text-[11px] font-semibold text-gray-400"></span>
+        </div>
+        <h2 id="modalTitle" class="font-display font-bold text-xl sm:text-2xl text-gray-800 mt-1"></h2>
         <p id="modalPrice" class="text-xl font-bold text-emerald-700 mt-1"></p>
-        <p id="modalDescription" class="text-sm text-gray-600 mt-3 leading-relaxed"></p>
+        <p id="modalDescription" class="text-sm text-gray-600 mt-2.5 leading-relaxed"></p>
 
-        <div class="mt-4 p-3 rounded-2xl bg-pastel-cream border border-pink-100 text-xs text-gray-700 flex items-center gap-2">
+        <div class="mt-3.5 p-3 rounded-2xl bg-pastel-cream border border-pink-100 text-xs text-gray-700 flex items-center gap-2">
           <span class="font-bold text-gray-900">Ficha:</span>
           <span id="modalSpecs"></span>
         </div>
 
-        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
-           class="mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white flex items-center justify-center gap-2 shadow-md transition"></a>
+        <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+          <button type="button" id="modalAddToCartBtn" class="w-full sm:w-auto flex-1 py-3 px-4 rounded-2xl font-bold text-sm bg-pastel-pink text-pink-800 hover:bg-pastel-pinkDark hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+            🛍️ Agregar al pedido
+          </button>
+          <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+             class="w-full sm:w-auto flex-1 py-3 px-4 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-2 shadow-md transition"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LISTA DE PEDIDO / COTIZACIÓN WHATSAPP -->
+  <div id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle" style="display: none;" class="fixed inset-0 z-50 items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-modal">
+      <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-pastel-cream">
+        <div>
+          <h2 id="cartModalTitle" class="font-display font-bold text-xl text-gray-800">🛍️ Mi Lista de Pedido</h2>
+          <p class="text-xs text-gray-600">Arma tu selección y envíala en un solo mensaje por WhatsApp</p>
+        </div>
+        <button type="button" id="closeCartBtn" aria-label="Cerrar lista de pedido" class="w-9 h-9 rounded-full bg-white text-gray-700 hover:text-gray-950 flex items-center justify-center shadow-xs cursor-pointer">✕</button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 divide-y divide-gray-100"></div>
+
+      <div id="cartFooter" class="p-4 border-t border-gray-100 bg-pastel-cream">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-bold text-gray-700">Total estimado:</span>
+          <span id="cartModalTotal" class="text-lg font-display font-bold text-emerald-700">$0</span>
+        </div>
+        <p id="cartConsultNote" class="hidden text-[11px] text-amber-700 mb-3">
+          * Algunos artículos tienen precio por consultar; te confirmaremos su valor por WhatsApp.
+        </p>
+        <div class="flex items-center gap-2">
+          <button type="button" id="clearCartBtn" class="px-4 py-3 rounded-2xl text-xs font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition cursor-pointer">
+            Vaciar
+          </button>
+          <a id="sendCartWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+             class="flex-1 py-3 px-5 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 flex items-center justify-center gap-2 shadow-md transition">
+            Enviar pedido por WhatsApp
+          </a>
+        </div>
       </div>
     </div>
   </div>
