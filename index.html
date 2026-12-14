@@ -187,7 +187,8 @@
       <button type="button" id="closeModalBtn" aria-label="Cerrar detalle del producto" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-700 hover:text-gray-950 flex items-center justify-center shadow-md transition cursor-pointer">✕</button>
 
       <div class="bg-pastel-sky/50 aspect-square max-h-72 sm:max-h-80 w-full flex items-center justify-center overflow-hidden relative">
-        <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
+        <img id="modalImage" alt="" class="w-full h-full object-contain" />
+        <a id="fullImageLink" target="_blank" rel="noopener noreferrer" class="absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-full bg-white/90 text-gray-700 text-xs font-bold shadow-sm">Ampliar foto</a>
         <span id="modalBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-xs"></span>
         <button type="button" id="modalShareBtn" aria-label="Copiar enlace del producto" class="absolute bottom-3 right-3 z-10 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-gray-700 text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1">
           🔗 Compartir
@@ -310,6 +311,6 @@
   <div class="text-center text-xs p-3"><span id="stockStatus" role="status"></span> <button id="refreshStockBtn" type="button" class="underline">Comprobar disponibilidad</button></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="productos.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

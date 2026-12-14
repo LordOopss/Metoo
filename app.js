@@ -259,6 +259,9 @@ document.addEventListener("DOMContentLoaded", () => {
     finally { saving = false; renderAdminList(); }
   };
 
+  const optimizedImage = (path, detail = false) => path.startsWith("img/")
+    ? path.replace(/^img\//, detail ? "img-detail/" : "img-webp/") + ".webp"
+    : path;
   const PLACEHOLDER_IMG = `data:image/svg+xml;utf8,${encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
       <rect width="400" height="400" fill="#FDE8E9"/>
@@ -400,12 +403,12 @@ document.addEventListener("DOMContentLoaded", () => {
       row.className = "py-3 flex items-center justify-between gap-3";
 
       const safeName = escapeHTML(prod.nombre);
-      const safeImg = escapeHTML(prod.imagen);
+      const safeImg = escapeHTML(optimizedImage(prod.imagen));
       const unitPrice = prod.precio > 0 ? formatCOP(prod.precio * entry.qty) : "Consultar";
 
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
-          <img src="${safeImg}" alt="${safeName}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-12 h-12 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <img src="${safeImg}" alt="${safeName}" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-12 h-12 rounded-xl object-contain bg-gray-100 shrink-0" />
           <div class="min-w-0">
             <p class="font-bold text-sm text-gray-800 truncate">${safeName}</p>
             <p class="text-xs font-semibold text-emerald-700">${unitPrice}</p>
@@ -583,7 +586,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const safeName = escapeHTML(producto.nombre);
     const safeCategory = escapeHTML(producto.categoria);
-    const safeImg = escapeHTML(producto.imagen);
+    const safeImg = escapeHTML(optimizedImage(producto.imagen));
 
     card.innerHTML = `
       <div class="relative aspect-square bg-pastel-sky/40 overflow-hidden">
@@ -592,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
              loading="lazy"
              decoding="async"
              onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
-             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgOpacity}" />
+             class="w-full h-full object-contain ${imgOpacity}" />
         <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
           ${badgeText}
         </span>
@@ -699,13 +702,14 @@ document.addEventListener("DOMContentLoaded", () => {
     lastFocusedElement = document.activeElement;
     currentModalProduct = producto;
 
-    modalImage.src = producto.imagen;
     modalImage.alt = producto.nombre;
     modalImage.onerror = () => {
       modalImage.onerror = null;
       modalImage.src = PLACEHOLDER_IMG;
     };
 
+    modalImage.src = optimizedImage(producto.imagen, true);
+    document.getElementById("fullImageLink").href = modalImage.src;
     modalCategory.textContent = producto.categoria;
     modalCode.textContent = `Ref: ${producto.codigo}`;
     modalTitle.textContent = producto.nombre;
@@ -811,11 +815,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const safeName = escapeHTML(producto.nombre);
       const safeCategory = escapeHTML(producto.categoria);
-      const safeImg = escapeHTML(producto.imagen);
+      const safeImg = escapeHTML(optimizedImage(producto.imagen));
 
       row.innerHTML = `
         <div class="flex items-center gap-3 min-w-0">
-          <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-contain bg-gray-100 shrink-0" />
           <div class="truncate">
             <p class="font-bold text-sm text-gray-800 truncate">${safeName}</p>
             <p class="text-xs text-gray-600">${formatCOP(producto.precio)} • ${etiquetaSeccion} • ${safeCategory}</p>
