@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metoo Baby | Catálogo Bebés Reborn</title>
+  <title>Metoo Baby | Catálogo Bebés Reborn y Muñecas Interactivas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
@@ -39,19 +39,20 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-100 shadow-xs">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center justify-between">
-        <a href="#" class="flex items-center gap-2.5 group">
+        <div id="brandLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none">
           <div class="w-10 h-10 rounded-full bg-pastel-pink flex items-center justify-center text-pink-500 font-display font-bold text-xl shadow-inner">
             M
           </div>
           <div>
             <h1 class="font-display font-bold text-xl leading-none text-gray-800">Metoo Baby</h1>
-            <span class="text-xs text-pink-400 font-semibold tracking-wide">Bebés Reborn & Silicona</span>
+            <span class="text-xs text-pink-400 font-semibold tracking-wide">Bebés Reborn & Interactivas</span>
           </div>
-        </a>
+        </div>
 
         <div class="flex items-center gap-2 sm:hidden">
-          <button id="openAdminMobile" title="Administrador" class="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-pink-100 hover:text-pink-600 transition">
-            ⚙️
+          <button type="button" onclick="abrirPanelAdmin()" title="Administrador"
+                  class="px-2.5 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold active:bg-pink-100">
+            ⚙️ Admin
           </button>
           <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pastel-pink text-pink-700 text-xs font-bold">
@@ -62,7 +63,7 @@
 
       <!-- Buscador -->
       <div class="relative flex-1 max-w-md">
-        <input type="text" id="searchInput" placeholder="Buscar por código (ej: 015, 108) o material..."
+        <input type="text" id="searchInput" placeholder="Buscar por código (ej: 015, Ref 04) o función..."
                class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-50 border border-pink-100 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark focus:bg-white transition" />
         <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -71,7 +72,8 @@
 
       <!-- Botones Desktop -->
       <div class="hidden sm:flex items-center gap-2">
-        <button id="openAdminDesktop" class="px-3.5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition flex items-center gap-1.5">
+        <button type="button" onclick="abrirPanelAdmin()"
+                class="px-3.5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition flex items-center gap-1.5 cursor-pointer">
           <span>⚙️</span> Admin
         </button>
         <a href="https://www.instagram.com/metoobaby_/" target="_blank" rel="noopener noreferrer"
@@ -82,15 +84,16 @@
     </div>
   </header>
 
-  <!-- Filtros por Tamaño (en cm) y Disponibilidad -->
+  <!-- Filtros por Categoría / Tamaño y Disponibilidad -->
   <section class="max-w-6xl mx-auto px-4 pt-5 pb-3">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button data-category="Todos" class="filter-btn active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">Todos (132)</button>
-        <button data-category="30 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">30 cm • Silicona</button>
-        <button data-category="33 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">33 cm • Funcional</button>
-        <button data-category="46 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">46 cm • Vinilo</button>
-        <button data-category="56 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">56 cm • Vinilo</button>
+        <button type="button" data-category="Todos" class="filter-btn active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">Todos (156)</button>
+        <button type="button" data-category="30 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">30 cm • Silicona</button>
+        <button type="button" data-category="33 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">33 cm • Funcional</button>
+        <button type="button" data-category="46 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">46 cm • Vinilo</button>
+        <button type="button" data-category="56 cm" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">56 cm • Vinilo</button>
+        <button type="button" data-category="Interactivas" class="filter-btn whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-bold transition">Interactivas • Hablan (56 cm)</button>
       </div>
 
       <label class="inline-flex items-center gap-2.5 cursor-pointer select-none self-start md:self-auto">
@@ -108,14 +111,14 @@
 
     <div id="emptyState" class="hidden text-center py-16">
       <p class="text-lg font-display font-bold text-gray-500">No encontramos modelos con ese filtro</p>
-      <p class="text-sm text-gray-400 mt-1">Intenta buscar otro número de modelo o limpia los filtros.</p>
+      <p class="text-sm text-gray-400 mt-1">Intenta buscar otro número de referencia o limpia los filtros.</p>
     </div>
   </main>
 
   <!-- Modal Detalle Producto -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-modal">
-      <button id="closeModalBtn" aria-label="Cerrar" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-md transition">✕</button>
+      <button type="button" id="closeModalBtn" aria-label="Cerrar" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-md transition">✕</button>
 
       <div class="bg-pastel-sky/50 aspect-square max-h-80 w-full flex items-center justify-center overflow-hidden relative">
         <img id="modalImage" src="" alt="" class="w-full h-full object-cover" />
@@ -147,9 +150,9 @@
       <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-pastel-cream">
         <div>
           <h2 class="font-display font-bold text-xl text-gray-800">Panel de Inventario • Metoo Baby</h2>
-          <p class="text-xs text-gray-500">Marca los modelos agotados o disponibles y descarga tu archivo actualizado.</p>
+          <p class="text-xs text-gray-500">Gestiona disponibilidad y precios, luego descarga <code>productos.js</code>.</p>
         </div>
-        <button id="closeAdminBtn" class="w-9 h-9 rounded-full bg-white text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-xs">✕</button>
+        <button type="button" onclick="cerrarPanelAdmin()" class="w-9 h-9 rounded-full bg-white text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-xs cursor-pointer">✕</button>
       </div>
 
       <!-- Pantalla Login PIN -->
@@ -157,10 +160,10 @@
         <div class="w-12 h-12 rounded-full bg-pastel-pink text-pink-600 flex items-center justify-center text-xl mb-3">🔒</div>
         <h3 class="font-display font-bold text-lg text-gray-800">Acceso solo para administradora</h3>
         <p class="text-xs text-gray-500 mt-1 mb-4">Ingresa tu clave numérica para gestionar el stock</p>
-        <input type="password" id="adminPinInput" placeholder="Clave (por defecto: 1234)"
-               class="w-56 text-center px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark text-sm mb-3" />
-        <p id="adminPinError" class="text-xs text-red-500 font-semibold hidden mb-3">Clave incorrecta</p>
-        <button id="adminLoginBtn" class="px-6 py-2.5 rounded-xl bg-pastel-pinkDark text-white font-bold text-sm hover:opacity-90 transition">
+        <input type="password" id="adminPinInput" inputmode="numeric" placeholder="Clave (por defecto: 1234)"
+               class="w-60 text-center px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark text-sm mb-3" />
+        <p id="adminPinError" class="text-xs text-red-500 font-semibold hidden mb-3">Clave incorrecta. Intenta de nuevo.</p>
+        <button type="button" id="adminLoginBtn" class="px-6 py-2.5 rounded-xl bg-pastel-pinkDark text-white font-bold text-sm hover:opacity-90 transition cursor-pointer">
           Entrar al Panel
         </button>
       </div>
@@ -169,9 +172,14 @@
       <div id="adminDashboardView" class="hidden flex-col flex-1 overflow-hidden">
         <!-- Buscador interno Admin -->
         <div class="p-4 bg-gray-50 border-b border-gray-100 flex flex-col sm:flex-row gap-3 justify-between items-center">
-          <input type="text" id="adminSearchInput" placeholder="Filtrar modelo (ej: 007, 30 cm, 115)..."
+          <input type="text" id="adminSearchInput" placeholder="Buscar modelo (ej: 007, Ref 05, Interactivas)..."
                  class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-pastel-pinkDark" />
-          <div class="text-xs font-bold text-gray-600" id="adminStats"></div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-gray-600" id="adminStats"></span>
+            <button type="button" id="resetLocalAdminBtn" class="text-[11px] text-rose-500 underline hover:text-rose-700 cursor-pointer">
+              Restablecer
+            </button>
+          </div>
         </div>
 
         <!-- Lista de modelos -->
@@ -180,9 +188,9 @@
         <!-- Footer Exportar -->
         <div class="p-4 border-t border-gray-100 bg-pastel-cream flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-[11px] text-gray-500 leading-tight">
-            <strong>¿Cómo aplicar los cambios a todos tus clientes?</strong> Descarga el archivo <code>productos.js</code> y súbelo a tu repositorio en GitHub reemplazando el anterior.
+            <strong>Paso final:</strong> Descarga <code>productos.js</code> y súbelo a GitHub reemplazando el anterior para que tus clientes vean los cambios.
           </p>
-          <button id="downloadProductsBtn" class="w-full sm:w-auto whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <button type="button" id="downloadProductsBtn" class="w-full sm:w-auto whitespace-nowrap px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
             ⬇️ Descargar productos.js
           </button>
         </div>
