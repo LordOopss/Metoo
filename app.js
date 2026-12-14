@@ -57,6 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ],
     jugueteria: [
       "Todos",
+      "Accesorios y Cochecitos",
       "Casas y Playsets",
       "Muñecas de Moda",
       "Muñecas Sorpresa",
