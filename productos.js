@@ -2,22 +2,23 @@
 // 1. CONFIGURACIÓN GENERAL DE LA TIENDA
 // =========================================================
 const TIENDA_CONFIG = {
-  whatsappNumero: "573006730679", // Reemplaza con tu número real (ej: 573101234567)
+  whatsappNumero: "573000000000", // Reemplaza con tu número real (ej: 573101234567)
   nombreTienda: "Metoo Baby",
-  adminPin: "2004." // Cambia esta clave para proteger tu pestaña Admin
+  adminPin: "1234", // Clave de acceso para la pestaña Admin
+  precioInteractivas: 0 // Coloca aquí el precio (ej: 380000). Si queda en 0 mostrará "Consultar precio"
 };
 
 // =========================================================
-// 2. LISTA DE MODELOS AGOTADOS (Ej: [5, 19, 104])
-// Puedes editarla aquí o desde el botón "Admin" en la web
+// 2. LISTA DE MODELOS AGOTADOS (Por ID interno)
 // =========================================================
 const MODELOS_AGOTADOS = [];
 
 // =========================================================
-// 3. GENERACIÓN AUTOMÁTICA DE LOS 132 MODELOS DEL CATÁLOGO
+// 3. GENERACIÓN AUTOMÁTICA DE LOS 156 PRODUCTOS
 // =========================================================
 const PRODUCTOS = [];
 
+// A) 132 Bebés Reborn (30 cm, 33 cm, 46 cm, 56 cm)
 for (let i = 1; i <= 132; i++) {
   const num = String(i).padStart(3, "0");
   let categoria = "";
@@ -62,5 +63,23 @@ for (let i = 1; i <= 132; i++) {
     imagen: `img/${carpeta}/${num}_modelo_${num}.jpg`,
     descripcion: descripcion,
     especificaciones: especificaciones
+  });
+}
+
+// B) 24 Muñecas Interactivas (56 cm aproximadamente)
+for (let j = 1; j <= 24; j++) {
+  const refNum = String(j).padStart(2, "0");
+  const idUnico = 1000 + j;
+
+  PRODUCTOS.push({
+    id: idUnico,
+    codigo: `Ref ${refNum}`,
+    nombre: `Muñeca Interactiva Ref. ${refNum} (56 cm)`,
+    categoria: "Interactivas",
+    precio: TIENDA_CONFIG.precioInteractivas,
+    disponible: !MODELOS_AGOTADOS.includes(idUnico),
+    imagen: `img/talking_dolls/Referencia_${refNum}.png`,
+    descripcion: "Muñecas interactivas de vinilo siliconado con cabello y una apariencia encantadora. ¡La diversión va más allá de una muñeca tradicional! Pueden llorar, reír y hablar en español, haciendo que el juego de cuidar a su bebé sea mucho más especial.",
+    especificaciones: "56 cm aprox. • Vinilo • Cabello sintético • Llora, ríe y habla en español"
   });
 }
