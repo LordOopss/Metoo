@@ -1,12 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Referencias al DOM
+  // Referencias Catálogo
   const productsGrid = document.getElementById("productsGrid");
   const emptyState = document.getElementById("emptyState");
+  const resultsCounter = document.getElementById("resultsCounter");
   const searchInput = document.getElementById("searchInput");
   const categoryButtons = document.querySelectorAll(".filter-btn");
   const availableOnlyToggle = document.getElementById("availableOnlyToggle");
 
-  // Referencias al Modal
+  // Referencias Modal Producto
   const modal = document.getElementById("productModal");
   const closeModalBtn = document.getElementById("closeModalBtn");
   const modalImage = document.getElementById("modalImage");
@@ -18,21 +19,47 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalSpecs = document.getElementById("modalSpecs");
   const modalWhatsappBtn = document.getElementById("modalWhatsappBtn");
 
-  // Estado de filtros
+  // Referencias Modal Admin
+  const adminModal = document.getElementById("adminModal");
+  const openAdminDesktop = document.getElementById("openAdminDesktop");
+  const openAdminMobile = document.getElementById("openAdminMobile");
+  const closeAdminBtn = document.getElementById("closeAdminBtn");
+  const adminLoginView = document.getElementById("adminLoginView");
+  const adminDashboardView = document.getElementById("adminDashboardView");
+  const adminPinInput = document.getElementById("adminPinInput");
+  const adminPinError = document.getElementById("adminPinError");
+  const adminLoginBtn = document.getElementById("adminLoginBtn");
+  const adminSearchInput = document.getElementById("adminSearchInput");
+  const adminListContainer = document.getElementById("adminListContainer");
+  const adminStats = document.getElementById("adminStats");
+  const downloadProductsBtn = document.getElementById("downloadProductsBtn");
+
+  // Estado
   let currentCategory = "Todos";
   let searchQuery = "";
   let onlyAvailable = false;
+  let adminSearchQuery = "";
+  let isAdminAuthenticated = false;
 
-  // Placeholder SVG inline si falta la foto local
+  // Cargar cambios temporales guardados en el navegador del admin (vista previa inmediata)
+  const savedOutOfStock = localStorage.getItem("metoo_agotados_preview");
+  if (savedOutOfStock) {
+    try {
+      const ids = JSON.parse(savedOutOfStock);
+      PRODUCTOS.forEach(p => {
+        p.disponible = !ids.includes(p.id);
+      });
+    } catch (e) {}
+  }
+
   const PLACEHOLDER_IMG = `data:image/svg+xml;utf8,${encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
       <rect width="400" height="400" fill="#FDE8E9"/>
       <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#E07A82">Metoo Baby</text>
-      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#9CA3AF">Imagen próximamente</text>
+      <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#9CA3AF">Foto no encontrada</text>
     </svg>
   `)}`;
 
-  // Formateador de moneda colombiana (COP)
   const formatCOP = (valor) => {
     return new Intl.NumberFormat("es-CO", {
       style: "currency",
@@ -41,28 +68,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }).format(valor);
   };
 
-  // Generar enlace de WhatsApp
   const buildWhatsappUrl = (producto) => {
     const precioTexto = formatCOP(producto.precio);
     const mensaje = producto.disponible
-      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me gustaría pedir este juguete:\n\n• *Producto:* ${producto.nombre}\n• *Precio:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
-      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este juguete agotado en el catálogo:\n\n• *Producto:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
+      ? `¡Hola ${TIENDA_CONFIG.nombreTienda}! Me interesa este bebé:\n\n• *Modelo:* ${producto.nombre}\n• *Material:* ${producto.especificaciones}\n• *Valor:* ${precioTexto}\n\n¿Me confirman disponibilidad y envío?`
+      : `¡Hola ${TIENDA_CONFIG.nombreTienda}! Vi este modelo agotado en el catálogo:\n\n• *Modelo:* ${producto.nombre}\n\n¿Cuándo vuelve a estar disponible?`;
 
     return `https://wa.me/${TIENDA_CONFIG.whatsappNumero}?text=${encodeURIComponent(mensaje)}`;
   };
 
-  // Renderizar tarjetas de productos
+  // Renderizar Grilla Principal
   const renderProducts = () => {
     const filtered = PRODUCTOS.filter((item) => {
       const matchesCategory = currentCategory === "Todos" || item.categoria === currentCategory;
       const matchesSearch =
         item.nombre.toLowerCase().includes(searchQuery) ||
+        item.codigo.includes(searchQuery) ||
         item.descripcion.toLowerCase().includes(searchQuery);
       const matchesAvailability = !onlyAvailable || item.disponible;
 
       return matchesCategory && matchesSearch && matchesAvailability;
     });
 
+    resultsCounter.textContent = `Mostrando ${filtered.length} de ${PRODUCTOS.length} modelos`;
     productsGrid.innerHTML = "";
 
     if (filtered.length === 0) {
@@ -77,11 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
       card.className = "bg-white rounded-3xl border border-pink-100/80 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col cursor-pointer group";
       card.addEventListener("click", () => openModal(producto));
 
-      const badgeClass = producto.disponible
-        ? "bg-emerald-100 text-emerald-700"
-        : "bg-gray-200 text-gray-600";
+      const badgeClass = producto.disponible ? "bg-emerald-100 text-emerald-700" : "bg-gray-200 text-gray-600";
       const badgeText = producto.disponible ? "Disponible" : "Agotado";
-      const imgOpacity = producto.disponible ? "" : "opacity-60 grayscale-[30%]";
+      const imgOpacity = producto.disponible ? "" : "opacity-60 grayscale-[35%]";
 
       const btnClass = producto.disponible
         ? "bg-pastel-mint text-teal-800 group-hover:bg-pastel-mintDark group-hover:text-white"
@@ -92,6 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="relative aspect-square bg-pastel-sky/40 overflow-hidden">
           <img src="${producto.imagen}"
                alt="${producto.nombre}"
+               loading="lazy"
                onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgOpacity}" />
           <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
@@ -115,12 +142,11 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
       `;
-
       productsGrid.appendChild(card);
     });
   };
 
-  // Abrir Modal
+  // Modal Detalle Producto
   const openModal = (producto) => {
     modalImage.src = producto.imagen;
     modalImage.alt = producto.nombre;
@@ -129,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
       modalImage.src = PLACEHOLDER_IMG;
     };
 
-    modalCategory.textContent = producto.categoria;
+    modalCategory.textContent = `Medida: ${producto.categoria}`;
     modalTitle.textContent = producto.nombre;
     modalPrice.textContent = formatCOP(producto.precio);
     modalDescription.textContent = producto.descripcion;
@@ -139,32 +165,199 @@ document.addEventListener("DOMContentLoaded", () => {
       modalBadge.textContent = "Disponible";
       modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
       modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center gap-2 shadow-md transition";
-      modalWhatsappBtn.innerHTML = `
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
-        Pedir por WhatsApp
-      `;
+      modalWhatsappBtn.textContent = "Pedir por WhatsApp";
     } else {
       modalBadge.textContent = "Agotado";
       modalBadge.className = "absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-gray-200 text-gray-700";
       modalWhatsappBtn.className = "mt-6 w-full py-3.5 px-5 rounded-2xl font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 flex items-center justify-center gap-2 transition";
-      modalWhatsappBtn.innerHTML = `Consultar próxima llegada por WhatsApp`;
+      modalWhatsappBtn.textContent = "Consultar próxima llegada por WhatsApp";
     }
 
     modalWhatsappBtn.href = buildWhatsappUrl(producto);
-
     modal.classList.remove("hidden");
     modal.classList.add("flex");
     document.body.style.overflow = "hidden";
   };
 
-  // Cerrar Modal
   const closeModal = () => {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
     document.body.style.overflow = "";
   };
 
-  // Eventos de filtros
+  // =========================================================
+  // LÓGICA DEL PANEL ADMINISTRADOR
+  // =========================================================
+  const openAdmin = () => {
+    adminModal.classList.remove("hidden");
+    adminModal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    if (isAdminAuthenticated) {
+      renderAdminList();
+    } else {
+      adminPinInput.value = "";
+      adminPinError.classList.add("hidden");
+      setTimeout(() => adminPinInput.focus(), 100);
+    }
+  };
+
+  const closeAdmin = () => {
+    adminModal.classList.add("hidden");
+    adminModal.classList.remove("flex");
+    document.body.style.overflow = "";
+  };
+
+  const verifyAdminPin = () => {
+    if (adminPinInput.value === TIENDA_CONFIG.adminPin) {
+      isAdminAuthenticated = true;
+      adminLoginView.classList.add("hidden");
+      adminDashboardView.classList.remove("hidden");
+      adminDashboardView.classList.add("flex");
+      renderAdminList();
+    } else {
+      adminPinError.classList.remove("hidden");
+    }
+  };
+
+  const renderAdminList = () => {
+    const disponiblesCount = PRODUCTOS.filter(p => p.disponible).length;
+    const agotadosCount = PRODUCTOS.length - disponiblesCount;
+    adminStats.textContent = `Disponibles: ${disponiblesCount} | Agotados: ${agotadosCount}`;
+
+    const filtered = PRODUCTOS.filter(p =>
+      p.nombre.toLowerCase().includes(adminSearchQuery) ||
+      p.codigo.includes(adminSearchQuery) ||
+      p.categoria.toLowerCase().includes(adminSearchQuery)
+    );
+
+    adminListContainer.innerHTML = "";
+
+    filtered.forEach(producto => {
+      const row = document.createElement("div");
+      row.className = "py-2.5 flex items-center justify-between gap-3";
+
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${producto.imagen}" onerror="this.src='${PLACEHOLDER_IMG}'" class="w-11 h-11 rounded-xl object-cover bg-gray-100 shrink-0" />
+          <div class="truncate">
+            <p class="font-bold text-sm text-gray-800 truncate">${producto.nombre}</p>
+            <p class="text-xs text-gray-500">${formatCOP(producto.precio)} • ${producto.categoria}</p>
+          </div>
+        </div>
+
+        <button type="button" data-id="${producto.id}"
+          class="toggle-stock-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+            producto.disponible
+              ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+              : "bg-rose-100 text-rose-700 hover:bg-rose-200"
+          }">
+          ${producto.disponible ? "✓ Disponible" : "✕ Agotado"}
+        </button>
+      `;
+
+      adminListContainer.appendChild(row);
+    });
+
+    // Asignar eventos a cada botón de cambio de estado
+    document.querySelectorAll(".toggle-stock-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = Number(e.currentTarget.dataset.id);
+        const item = PRODUCTOS.find(p => p.id === id);
+        if (item) {
+          item.disponible = !item.disponible;
+          // Guardar vista previa local
+          const agotadosIds = PRODUCTOS.filter(p => !p.disponible).map(p => p.id);
+          localStorage.setItem("metoo_agotados_preview", JSON.stringify(agotadosIds));
+          renderAdminList();
+          renderProducts();
+        }
+      });
+    });
+  };
+
+  // Descargar archivo productos.js actualizado
+  const downloadUpdatedFile = () => {
+    const agotadosIds = PRODUCTOS.filter(p => !p.disponible).map(p => p.id);
+
+    const fileContent = `// =========================================================
+// 1. CONFIGURACIÓN GENERAL DE LA TIENDA
+// =========================================================
+const TIENDA_CONFIG = {
+  whatsappNumero: "${TIENDA_CONFIG.whatsappNumero}",
+  nombreTienda: "${TIENDA_CONFIG.nombreTienda}",
+  adminPin: "${TIENDA_CONFIG.adminPin}"
+};
+
+// =========================================================
+// 2. LISTA DE MODELOS AGOTADOS (Actualizada desde Admin)
+// =========================================================
+const MODELOS_AGOTADOS = ${JSON.stringify(agotadosIds)};
+
+// =========================================================
+// 3. GENERACIÓN AUTOMÁTICA DE LOS 132 MODELOS DEL CATÁLOGO
+// =========================================================
+const PRODUCTOS = [];
+
+for (let i = 1; i <= 132; i++) {
+  const num = String(i).padStart(3, "0");
+  let categoria = "";
+  let carpeta = "";
+  let precio = 0;
+  let descripcion = "";
+  let especificaciones = "";
+
+  if (i >= 1 && i <= 21) {
+    categoria = "30 cm";
+    carpeta = "12_pulgadas";
+    precio = 980000;
+    descripcion = "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, con detalles anatómicos y apariencia muy parecida a un bebé real.";
+    especificaciones = "30 cm • Silicona platino súper flexible";
+  } else if (i >= 22 && i <= 42) {
+    categoria = "33 cm";
+    carpeta = "13_pulgadas";
+    precio = 1100000;
+    descripcion = "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le puede dar agua en su biberón y hace chichí.";
+    especificaciones = "33 cm • Silicona platino funcional (toma agua y hace chichí)";
+  } else if (i >= 43 && i <= 103) {
+    categoria = "46 cm";
+    carpeta = "18_pulgadas";
+    precio = 430000;
+    descripcion = "Bebé Reborn en vinilo siliconado, suave al tacto, acabado realista pintado a mano y cabello sintético injertado.";
+    especificaciones = "46 cm • Vinilo siliconado suave • Cabello sintético";
+  } else {
+    categoria = "56 cm";
+    carpeta = "22_pulgadas";
+    precio = 450000;
+    descripcion = "Bebé Reborn tamaño recién nacido grande en vinilo siliconado, suave al tacto, acabado realista y cabello sintético.";
+    especificaciones = "56 cm • Vinilo siliconado suave • Cabello sintético";
+  }
+
+  PRODUCTOS.push({
+    id: i,
+    codigo: num,
+    nombre: \`Bebé Reborn Modelo #\${num} (\${categoria})\`,
+    categoria: categoria,
+    precio: precio,
+    disponible: !MODELOS_AGOTADOS.includes(i),
+    imagen: \`img/\${carpeta}/\${num}_modelo_\${num}.jpg\`,
+    descripcion: descripcion,
+    especificaciones: especificaciones
+  });
+}
+`;
+
+    const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "productos.js";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Eventos Generales
   searchInput.addEventListener("input", (e) => {
     searchQuery = e.target.value.toLowerCase().trim();
     renderProducts();
@@ -185,13 +378,27 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   closeModalBtn.addEventListener("click", closeModal);
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+  // Eventos Admin
+  openAdminDesktop.addEventListener("click", openAdmin);
+  openAdminMobile.addEventListener("click", openAdmin);
+  closeAdminBtn.addEventListener("click", closeAdmin);
+  adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeAdmin(); });
+  adminLoginBtn.addEventListener("click", verifyAdminPin);
+  adminPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") verifyAdminPin(); });
+  adminSearchInput.addEventListener("input", (e) => {
+    adminSearchQuery = e.target.value.toLowerCase().trim();
+    renderAdminList();
   });
+  downloadProductsBtn.addEventListener("click", downloadUpdatedFile);
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+    if (e.key === "Escape") {
+      closeModal();
+      closeAdmin();
+    }
   });
 
-  // Inicializar catálogo
   renderProducts();
 });
