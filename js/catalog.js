@@ -57,38 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const clearCartBtn = document.getElementById("clearCartBtn");
   const sendCartWhatsappBtn = document.getElementById("sendCartWhatsappBtn");
 
-  // Categorías completas
-  const SECCIONES_CONFIG = {
-    munecas: [
-      "Todos",
-      "30 cm • Silicona",
-      "33 cm • Funcional",
-      "46 cm • Vinilo",
-      "56 cm • Vinilo",
-      "56 cm • Interactivas"
-    ],
-    jugueteria: [
-      "Todos",
-      "Accesorios y Cochecitos",
-      "Casas y Playsets",
-      "Muñecas de Moda",
-      "Muñecas Sorpresa",
-      "Bebés y Cuidado",
-      "Mascotas Interactivas",
-      "Vehículos y Pistas",
-      "Montables y Vehículos",
-      "Educativos y Bebés",
-      "Belleza y Accesorios",
-      "Cocinas y Hogar",
-      "Figuras y Acción",
-      "Peluches y Bebés",
-      "Construcción y Bloques",
-      "Masas y Manualidades",
-      "Aire Libre y Agua",
-      "Juegos de Mesa y Destreza"
-    ]
-  };
-
+  // Las categorías visibles se derivan del catálogo publicado.
+  const SECCIONES_CONFIG = { munecas: ["Todos"], jugueteria: ["Todos"] };
   for (const p of PRODUCTOS) {
     const cats = SECCIONES_CONFIG[p.seccion];
     if (cats && !cats.includes(p.categoria)) cats.push(p.categoria);
