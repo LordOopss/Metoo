@@ -9,7 +9,7 @@ const PRODUCTOS = [
     "id": 1,
     "seccion": "munecas",
     "codigo": "001",
-    "nombre": "Bebé Reborn Modelo #0011",
+    "nombre": "Bebé Reborn Modelo #001",
     "categoria": "30 cm • Silicona",
     "precio": 980000,
     "disponible": false,
