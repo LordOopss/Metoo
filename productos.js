@@ -2,16 +2,17 @@ const TIENDA_CONFIG = {
   "whatsappNumero": "573006730679",
   "nombreTienda": "Metoo Baby"
 };
-const MODELOS_AGOTADOS = [23,26];
+const MODELOS_AGOTADOS = [1,23,26,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
+const METOO_LAST_ID = 428;
 const PRODUCTOS = [
   {
     "id": 1,
     "seccion": "munecas",
     "codigo": "001",
-    "nombre": "Bebé Reborn Modelo #001",
+    "nombre": "Bebé Reborn Modelo #0011",
     "categoria": "30 cm • Silicona",
     "precio": 980000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/12_pulgadas/001_modelo_001.jpg",
     "descripcion": "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real.",
     "especificaciones": "30 cm • Silicona platino súper flexible"
@@ -1907,7 +1908,7 @@ const PRODUCTOS = [
     "nombre": "Bayer Design Cochecito para Muñecas Deportivo Gemelar de 3 Ruedas",
     "categoria": "Accesorios y Cochecitos",
     "precio": 350000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/003_Bayer_Design_Cochecito_para_Muñecas_Deportivo_Gemelar_de_3_Ruedas.png",
     "descripcion": "Cochecito doble deportivo de tres ruedas para pasear dos muñecas a la vez con canasta inferior y capota.",
     "especificaciones": "Formato gemelar • 3 ruedas"
@@ -1991,7 +1992,7 @@ const PRODUCTOS = [
     "nombre": "Muñeca interactiva Babycorns Serie 1",
     "categoria": "Muñecas Sorpresa",
     "precio": 130000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/010_Muñeca_interactiva_Babycorns_Serie_1.png",
     "descripcion": "Bebé sorpresa interactivo con reacciones, accesorios de cuidado y múltiples sorpresas en su cuna mágica.",
     "especificaciones": "Serie 1 • Muñeco bebé interactivo"
@@ -2003,7 +2004,7 @@ const PRODUCTOS = [
     "nombre": "Muñeca interactiva Serie 1 Pequeña Echo",
     "categoria": "Muñecas Sorpresa",
     "precio": 95000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/011_Muñeca_interactiva_Serie_1_Pequeña_Echo.png",
     "descripcion": "Mini muñeca bebé Echo de la serie Babycorns con chupete, mantita y sorpresas ocultas para cuidar y coleccionar.",
     "especificaciones": "Serie 1 • Formato pequeño con accesorios"
@@ -2015,7 +2016,7 @@ const PRODUCTOS = [
     "nombre": "Baby Alive Lil Dreamer Snoozer Bear Sleepy Boy",
     "categoria": "Bebés y Cuidado",
     "precio": 170000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/012_Baby_Alive_Lil_Dreamer_Snoozer_Bear_Sleepy_Boy.png",
     "descripcion": "Bebé de pijamada con chupete que abre y cierra los ojos al jugar a la hora de dormir, ideal para juegos de cuidado.",
     "especificaciones": "28 cm aprox. • Ojos que cierran con chupete"
@@ -2063,7 +2064,7 @@ const PRODUCTOS = [
     "nombre": "Avión Montable Kiddieland Disney Stitch",
     "categoria": "Montables y Vehículos",
     "precio": 0,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/016_Avión_Montable_Kiddieland_Disney_Stitch.png",
     "descripcion": "Avión montable infantil con diseño de Stitch, luces y sonidos divertidos para primeros desplazamientos.",
     "especificaciones": "Montable infantil • Luces y sonidos"
@@ -2159,7 +2160,7 @@ const PRODUCTOS = [
     "nombre": "Disney Descendants el Aumento de la Muñeca de Moda Roja",
     "categoria": "Muñecas de Moda",
     "precio": 130000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/024_Disney_Descendants_el_Aumento_de_la_Muñeca_de_Moda_Roja.png",
     "descripcion": "Muñeca de moda inspirada en Red de Descendants con atuendo llamativo y accesorios para jugar.",
     "especificaciones": "Disney Descendants • Muñeca de moda"
@@ -2195,7 +2196,7 @@ const PRODUCTOS = [
     "nombre": "Yummiland Callie Birthday Cake",
     "categoria": "Muñecas Sorpresa",
     "precio": 70000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/027_Yummiland_Callie_Birthday_Cake.png",
     "descripcion": "Muñeca coleccionable Callie Birthday Cake con temática dulce e incluye brillo labial para jugar y crear.",
     "especificaciones": "Incluye brillo labial • Serie Yummiland"
@@ -2207,7 +2208,7 @@ const PRODUCTOS = [
     "nombre": "Yummiland Muñeca Lipgloss Rory",
     "categoria": "Muñecas Sorpresa",
     "precio": 70000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/028_Yummiland_Muñeca_Lipgloss_Rory.png",
     "descripcion": "Muñeca Rory de Yummiland con estilo colorido y brillo labial incluido para coleccionar.",
     "especificaciones": "Incluye brillo labial • Serie Yummiland"
@@ -2255,7 +2256,7 @@ const PRODUCTOS = [
     "nombre": "Naturalistas Dayna Icon Juego de Salón",
     "categoria": "Casas y Playsets",
     "precio": 150000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/032_Naturalistas_Dayna_Icon_Juego_de_Salón.png",
     "descripcion": "Set de salón de belleza con muñeca Dayna de cabello rizado, silla, lavabo y accesorios para peinar.",
     "especificaciones": "23 piezas • Incluye muñeca Dayna"
@@ -2267,7 +2268,7 @@ const PRODUCTOS = [
     "nombre": "My Sweet Love Muñeco Bebé Suave",
     "categoria": "Bebés y Cuidado",
     "precio": 95000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/033_My_Sweet_Love_Muñeco_Bebé_Suave.png",
     "descripcion": "Muñeco bebé de cuerpo suave y cabeza de vinilo con ropa cómoda para abrazar y jugar.",
     "especificaciones": "Cuerpo suave • Juego de cuidado"
@@ -2303,7 +2304,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Dream Besties Muñeca Daisy Jean Posable Muñeca",
     "categoria": "Muñecas de Moda",
     "precio": 150000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/036_Barbie_Dream_Besties_Muñeca_Daisy_Jean_Posable_Muñeca.png",
     "descripcion": "Muñeca Daisy Jean articulada con estilo musical, audífonos y accesorios para imaginar aventuras.",
     "especificaciones": "Muñeca articulada • Accesorios incluidos"
@@ -2387,7 +2388,7 @@ const PRODUCTOS = [
     "nombre": "Fingerlings Juego interactivo de bebé mono",
     "categoria": "Mascotas Interactivas",
     "precio": 90000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/043_Fingerlings_Juego_interactivo_de_bebé_mono.png",
     "descripcion": "Bebé mono interactivo con silla, mantita y accesorios de cuidado para jugar y reaccionar.",
     "especificaciones": "Incluye silla y accesorios de cuidado"
@@ -2411,7 +2412,7 @@ const PRODUCTOS = [
     "nombre": "Just Play Disney Munchlings - Juego de carrito de dulces",
     "categoria": "Casas y Playsets",
     "precio": 95000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/045_Just_Play_Disney_Munchlings_-_Juego_de_carrito_de_dulces.png",
     "descripcion": "Carrito de dulces con figuras perfumadas de Disney Munchlings, pinzas y bandejas para servir.",
     "especificaciones": "10 piezas • Figuras con aroma dulce"
@@ -2423,7 +2424,7 @@ const PRODUCTOS = [
     "nombre": "Gabby's Dollhouse: The Movie, Sing & Shine Mermaid Gabby",
     "categoria": "Muñecas de Moda",
     "precio": 260000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/046_Gabby_s_Dollhouse_The_Movie_Sing_Shine_Mermaid_Gabby.png",
     "descripcion": "Muñeca sirena Gabby con luces, sonidos y cola mágica que cambia de color con el agua tibia.",
     "especificaciones": "Luces y sonidos • Cola que cambia de color"
@@ -2483,7 +2484,7 @@ const PRODUCTOS = [
     "nombre": "Cry Babies Daycare Jenna",
     "categoria": "Bebés y Cuidado",
     "precio": 180000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/051_Cry_Babies_Daycare_Jenna.png",
     "descripcion": "Bebé Jenna de Cry Babies con traje tierno, biberón y reacciones características para jugar a cuidarla.",
     "especificaciones": "Incluye biberón • Juego de cuidado"
@@ -2495,7 +2496,7 @@ const PRODUCTOS = [
     "nombre": "LEGO Classic Caja de Ladrillos",
     "categoria": "Construcción y Bloques",
     "precio": 190000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/052_LEGO_Classic_Caja_de_Ladrillos.png",
     "descripcion": "Caja surtida de ladrillos LEGO Classic de colores variados para armar vehículos, animales y figuras libres.",
     "especificaciones": "484 piezas • Caja organizadora"
@@ -2507,7 +2508,7 @@ const PRODUCTOS = [
     "nombre": "Tamagotchi Original",
     "categoria": "Mascotas Interactivas",
     "precio": 110000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/053_Tamagotchi_Original.png",
     "descripcion": "Mascota virtual clásica de bolsillo para alimentar, jugar y cuidar en cualquier momento.",
     "especificaciones": "Mascota virtual • Llavero portátil"
@@ -2543,7 +2544,7 @@ const PRODUCTOS = [
     "nombre": "Squishmallows Original Sanrio Hello Kitty",
     "categoria": "Peluches y Bebés",
     "precio": 90000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/056_Squishmallows_Original_Sanrio_Hello_Kitty.png",
     "descripcion": "Peluche Squishmallows original de Hello Kitty ultra suave y esponjoso para abrazar y coleccionar.",
     "especificaciones": "Peluche suave • Original Sanrio"
@@ -2687,7 +2688,7 @@ const PRODUCTOS = [
     "nombre": "Muñecas Y Set De Juego Polly Pocket, Avión De Kitty Airways",
     "categoria": "Casas y Playsets",
     "precio": 190000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/068_Muñecas_Y_Set_De_Juego_Polly_Pocket_Avión_De_Kitty_Airways.png",
     "descripcion": "Avión portátil en forma de gatito que se abre para revelar cabinas, asientos y accesorios de viaje.",
     "especificaciones": "20 piezas • Avión plegable con asa"
@@ -2771,7 +2772,7 @@ const PRODUCTOS = [
     "nombre": "Cry Babies Disney Nurturing Baby Doll inspired by Minnie Mouse",
     "categoria": "Bebés y Cuidado",
     "precio": 180000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/075_Cry_Babies_Disney_Nurturing_Baby_Doll_inspired_by_Minnie_Mouse.png",
     "descripcion": "Bebé Cry Babies vestida con orejas y lazo de Minnie Mouse, ideal para juegos tiernos de cuidado.",
     "especificaciones": "Estilo Minnie Mouse • Incluye biberón y chupete"
@@ -2783,7 +2784,7 @@ const PRODUCTOS = [
     "nombre": "Cry Babies Fantasy Rosie doll",
     "categoria": "Bebés y Cuidado",
     "precio": 180000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/076_Cry_Babies_Fantasy_Rosie_doll.png",
     "descripcion": "Muñeca bebé Rosie de la línea Fantasy con diseño encantador y accesorios para el juego diario.",
     "especificaciones": "Línea Fantasy • Juego de cuidado"
@@ -3179,7 +3180,7 @@ const PRODUCTOS = [
     "nombre": "Fisher-Price Laugh & Learn So Big Sis",
     "categoria": "Peluches y Bebés",
     "precio": 190000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/109_Fisher-Price_Laugh_Learn_So_Big_Sis.png",
     "descripcion": "Peluche interactivo de gran tamaño con canciones, frases y actividades que fomentan el movimiento.",
     "especificaciones": "90+ canciones y frases • 18-36 meses"
@@ -3191,7 +3192,7 @@ const PRODUCTOS = [
     "nombre": "LeapFrog Strum & Count Wooden Guitar",
     "categoria": "Educativos y Bebés",
     "precio": 150000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/110_LeapFrog_Strum_Count_Wooden_Guitar.png",
     "descripcion": "Guitarra musical para rasguear y tocar acordes con melodías, números y diversión musical.",
     "especificaciones": "18+ meses • Sonidos y melodías"
@@ -3263,7 +3264,7 @@ const PRODUCTOS = [
     "nombre": "Fisher-Price Soothe & Glow Seahorse musical plush toy",
     "categoria": "Peluches y Bebés",
     "precio": 110000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/116_Fisher-Price_Soothe_Glow_Seahorse_musical_plush_toy.png",
     "descripcion": "Caballito de mar de peluche con luz suave y melodías tranquilas para acompañar el descanso.",
     "especificaciones": "0+ meses • Luz suave y música"
@@ -3395,7 +3396,7 @@ const PRODUCTOS = [
     "nombre": "Play-Doh Swirlin' Smoothies Blender Playset",
     "categoria": "Masas y Manualidades",
     "precio": 50000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_1/127_Play-Doh_Swirlin_Smoothies_Blender_Playset.png",
     "descripcion": "Licuadora de juguete con masa moldeable para crear batidos coloridos y decorar vasos.",
     "especificaciones": "Licuadora + masa Play-Doh y vasos"
@@ -3671,7 +3672,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Dream Besties Brooklyn fashion doll",
     "categoria": "Muñecas de Moda",
     "precio": 150000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/012_Barbie_Dream_Besties_Brooklyn_fashion_doll.png",
     "descripcion": "Muñeca Brooklyn articulada con patines, audífonos y accesorios de estilo para jugar.",
     "especificaciones": "Muñeca articulada • Patines y accesorios"
@@ -3731,7 +3732,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Extra Mini Minis Tour Bus Playset.",
     "categoria": "Casas y Playsets",
     "precio": 130000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/017_Barbie_Extra_Mini_Minis_Tour_Bus_Playset.png",
     "descripcion": "Autobús de gira con mini muñeca y accesorios coloridos para viajar y jugar.",
     "especificaciones": "Autobús + mini muñeca y accesorios"
@@ -3743,7 +3744,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Extra Doll #9",
     "categoria": "Muñecas de Moda",
     "precio": 170000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/018_Barbie_Extra_Doll_9.png",
     "descripcion": "Muñeca Barbie Extra con abrigo vaporoso, mascota y accesorios llamativos llenos de actitud.",
     "especificaciones": "Incluye mascota y accesorios de estilo"
@@ -3779,7 +3780,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Extra Doll #10.",
     "categoria": "Muñecas de Moda",
     "precio": 170000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/021_Barbie_Extra_Doll_10.png",
     "descripcion": "Muñeca Barbie Extra con estilo colorido y accesorios variados para jugar a la moda.",
     "especificaciones": "Barbie Extra • Accesorios de moda"
@@ -3791,7 +3792,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Closet De Lujo Con Muñeca",
     "categoria": "Casas y Playsets",
     "precio": 250000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/022_Barbie_Closet_De_Lujo_Con_Muñeca.png",
     "descripcion": "Clóset portátil con ropa, perchas, calzado y accesorios para organizar y cambiar atuendos.",
     "especificaciones": "Clóset portátil + ropa y accesorios"
@@ -4079,7 +4080,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Fashionistas Ken doll #226",
     "categoria": "Muñecas de Moda",
     "precio": 95000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/046_Barbie_Fashionistas_Ken_doll_226.png",
     "descripcion": "Muñeco Ken Fashionistas con conjunto relajado y calzado para completar historias.",
     "especificaciones": "Ken Fashionistas • Look urbano"
@@ -4091,7 +4092,7 @@ const PRODUCTOS = [
     "nombre": "Barbie doll of Mia Colucci",
     "categoria": "Muñecas de Moda",
     "precio": 95000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/047_Barbie_doll_of_Mia_Colucci.png",
     "descripcion": "Muñeca inspirada en Mia Colucci con estilo juvenil y detalles característicos.",
     "especificaciones": "Edición especial • Estilo juvenil"
@@ -4103,7 +4104,7 @@ const PRODUCTOS = [
     "nombre": "Monster High Clawdeen Wolf Fashion Doll.",
     "categoria": "Muñecas de Moda",
     "precio": 210000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/048_Monster_High_Clawdeen_Wolf_Fashion_Doll.png",
     "descripcion": "Muñeca Clawdeen Wolf articulada con atuendo atrevido y accesorios de Monster High.",
     "especificaciones": "Monster High • Articulada y accesorios"
@@ -4175,7 +4176,7 @@ const PRODUCTOS = [
     "nombre": "Lucy Sing & Dance",
     "categoria": "Mascotas Interactivas",
     "precio": 380000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/054_Lucy_Sing_Dance.png",
     "descripcion": "Mascota interactiva que canta, baila y responde con movimientos y sonidos divertidos.",
     "especificaciones": "Canta y baila • Mascota interactiva"
@@ -4211,7 +4212,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Fairytale Styling Head",
     "categoria": "Belleza y Accesorios",
     "precio": 280000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/057_Barbie_Fairytale_Styling_Head.png",
     "descripcion": "Cabezal de peinado con cabello largo y accesorios para practicar trenzas, recogidos y estilos.",
     "especificaciones": "Cabezal de peinado + accesorios"
@@ -4223,7 +4224,7 @@ const PRODUCTOS = [
     "nombre": "Little People Big ABC Animal Train",
     "categoria": "Educativos y Bebés",
     "precio": 320000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/058_Little_People_Big_ABC_Animal_Train.png",
     "descripcion": "Tren interactivo con figuras de animales, canciones y letras para los primeros aprendizajes.",
     "especificaciones": "Tren interactivo • Letras y animales"
@@ -4319,7 +4320,7 @@ const PRODUCTOS = [
     "nombre": "set de maquillaje de juguete \"Angel's Wings\"",
     "categoria": "Belleza y Accesorios",
     "precio": 110000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/066_set_de_maquillaje_de_juguete_Angel_s_Wings.png",
     "descripcion": "Estuche de maquillaje infantil con colores y accesorios para juegos de simulación y disfraces.",
     "especificaciones": "Set de maquillaje infantil"
@@ -4343,7 +4344,7 @@ const PRODUCTOS = [
     "nombre": "Barbie Dream Boat Playset",
     "categoria": "Casas y Playsets",
     "precio": 380000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/068_Barbie_Dream_Boat_Playset.png",
     "descripcion": "Yate de juego de gran tamaño con distintas zonas, tobogán y accesorios para paseos marítimos.",
     "especificaciones": "110 cm aprox. • Requiere armado adulto"
@@ -4367,7 +4368,7 @@ const PRODUCTOS = [
     "nombre": "Play Day Juguete para Cortacésped Push N Bubble",
     "categoria": "Aire Libre y Agua",
     "precio": 60000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/070_Play_Day_Juguete_para_Cortacésped_Push_N_Bubble.png",
     "descripcion": "Cortacésped de empuje para niños que libera burbujas mientras caminan en el patio o parque.",
     "especificaciones": "2+ años • Cortacésped de burbujas"
@@ -4379,7 +4380,7 @@ const PRODUCTOS = [
     "nombre": "Varita de Burbujas de Bluey",
     "categoria": "Aire Libre y Agua",
     "precio": 50000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/071_Varita_de_Burbujas_de_Bluey.png",
     "descripcion": "Varita lanza burbujas con luces y música de Bluey para jugar al aire libre.",
     "especificaciones": "3+ años • Luces, sonidos y burbujas"
@@ -4403,7 +4404,7 @@ const PRODUCTOS = [
     "nombre": "Play-Doh Marvel Hulk",
     "categoria": "Masas y Manualidades",
     "precio": 130000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/073_Play-Doh_Marvel_Hulk.png",
     "descripcion": "Set de juego con figura de Hulk, moldes y masa moldeable para recrear escenas de acción.",
     "especificaciones": "4+ años • Figura + masa Play-Doh"
@@ -4511,7 +4512,7 @@ const PRODUCTOS = [
     "nombre": "Hot Wheels individual",
     "categoria": "Vehículos y Pistas",
     "precio": 11000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/082_Hot_Wheels_individual.png",
     "descripcion": "Auto metálico Hot Wheels escala 1:64 ideal para pistas, carreras o colección.",
     "especificaciones": "Auto individual • Escala 1:64"
@@ -4523,7 +4524,7 @@ const PRODUCTOS = [
     "nombre": "Jurassic World Rebirth Figura de Acción Tail Thrasher Spinosaurus",
     "categoria": "Figuras y Acción",
     "precio": 350000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/083_Jurassic_World_Rebirth_Figura_de_Acción_Tail_Thrasher_Spinosaurus.png",
     "descripcion": "Figura de dinosaurio Spinosaurus con movimiento de cola para juegos de acción prehistórica.",
     "especificaciones": "Figura articulada • Movimiento de cola"
@@ -4643,7 +4644,7 @@ const PRODUCTOS = [
     "nombre": "Marvel Spider-Man Crawl 'N Blast Spider",
     "categoria": "Figuras y Acción",
     "precio": 130000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/093_Marvel_Spider-Man_Crawl_N_Blast_Spider.png",
     "descripcion": "Juguete de acción inspirado en Spider-Man con movimiento y detalles temáticos para jugar.",
     "especificaciones": "Marvel Spider-Man • Juguete de acción"
@@ -4811,7 +4812,7 @@ const PRODUCTOS = [
     "nombre": "dinosaur-themed toy truck that unfolds into a race track.",
     "categoria": "Vehículos y Pistas",
     "precio": 160000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/107_dinosaur-themed_toy_truck_that_unfolds_into_a_race_track.png",
     "descripcion": "Camión transportador con temática de dinosaurio que se despliega para convertirse en pista de carreras.",
     "especificaciones": "Camión transportador + pista desplegable"
@@ -4883,7 +4884,7 @@ const PRODUCTOS = [
     "nombre": "Figura articulada Sonic",
     "categoria": "Figuras y Acción",
     "precio": 0,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/113_Figura_articulada_Sonic_Figura_Articulada_Sonic.png",
     "descripcion": "Figura articulada de Sonic lista para recrear carreras y aventuras del videojuego.",
     "especificaciones": "Figura articulada • Sonic"
@@ -4895,7 +4896,7 @@ const PRODUCTOS = [
     "nombre": "Jurassic World Epic Attack Baryonyx dinosaur toy figure",
     "categoria": "Figuras y Acción",
     "precio": 180000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/Catalogo_2/114_Jurassic_World_Epic_Attack_Baryonyx_dinosaur_toy_figure.png",
     "descripcion": "Figura de dinosaurio Baryonyx articulada con función de ataque para recrear escenas de Jurassic World.",
     "especificaciones": "Figura articulada • Función de ataque"
