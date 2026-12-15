@@ -2,7 +2,7 @@ const TIENDA_CONFIG = {
   "whatsappNumero": "573006730679",
   "nombreTienda": "Metoo Baby"
 };
-const MODELOS_AGOTADOS = [1,23,26,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
+const MODELOS_AGOTADOS = [23,26,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
 const METOO_LAST_ID = 428;
 const PRODUCTOS = [
   {
@@ -12,7 +12,7 @@ const PRODUCTOS = [
     "nombre": "Bebé Reborn Modelo #001",
     "categoria": "30 cm • Silicona",
     "precio": 980000,
-    "disponible": false,
+    "disponible": true,
     "imagen": "img/12_pulgadas/001_modelo_001.jpg",
     "descripcion": "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real.",
     "especificaciones": "30 cm • Silicona platino súper flexible"
