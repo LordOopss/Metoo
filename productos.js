@@ -14,7 +14,7 @@ const PRODUCTOS = [
     "precio": 980000,
     "disponible": true,
     "imagen": "img/12_pulgadas/001_modelo_001.jpg",
-    "descripcion": "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real.",
+    "descripcion": "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real",
     "especificaciones": "30 cm • Silicona platino súper flexible"
   },
   {
