@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return copy;
   };
 
-  const createProductCard = (producto) => {
+  const createProductCard = (producto, index = 99) => {
     const card = document.createElement("article");
     card.tabIndex = 0;
     card.setAttribute("role", "button");
@@ -512,7 +512,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="relative aspect-square bg-pastel-sky/40 overflow-hidden">
         <img src="${safeImg}"
              alt="${safeName}"
-             loading="lazy"
+             loading="${index < 4 ? "eager" : "lazy"}"
+             fetchpriority="${index === 0 ? "high" : "auto"}"
              decoding="async"
              onerror="this.onerror=null; this.src='${PLACEHOLDER_IMG}';"
              class="w-full h-full object-contain ${imgOpacity}" />
@@ -532,9 +533,9 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
           <span class="text-[11px] font-bold text-pink-600 uppercase tracking-wide">${safeCategory}</span>
-          <h3 class="font-display font-bold text-sm sm:text-base text-gray-800 line-clamp-2 mt-0.5 leading-snug">
+          <h2 class="font-display font-bold text-sm sm:text-base text-gray-800 line-clamp-2 mt-0.5 leading-snug">
             ${safeName}
-          </h3>
+          </h2>
         </div>
 
         <div class="mt-3 pt-2.5 border-t border-gray-50">
@@ -603,8 +604,8 @@ document.addEventListener("DOMContentLoaded", () => {
     emptyState.classList.add("hidden");
 
     const fragment = document.createDocumentFragment();
-    visibleItems.forEach((producto) => {
-      fragment.appendChild(createProductCard(producto));
+    visibleItems.forEach((producto, index) => {
+      fragment.appendChild(createProductCard(producto, index));
     });
     productsGrid.appendChild(fragment);
 

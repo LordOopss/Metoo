@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <link rel="canonical" href="https://metoo-baby.pages.dev/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Metoo Baby | Muñecas Reborn y Juguetería</title>
   <meta name="description" content="Catálogo oficial de Metoo Baby. Bebés Reborn en silicona y vinilo, muñecas interactivas y juguetería infantil con envíos y pedidos directos por WhatsApp." />
@@ -10,7 +11,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Metoo Baby | Muñecas Reborn y Juguetería" />
   <meta property="og:description" content="Explora nuestro catálogo de bebés Reborn, muñecas interactivas y juguetería. Consulta disponibilidad y pide directo por WhatsApp." />
-  <meta property="og:image" content="img/12_pulgadas/001_modelo_001.jpg" />
+  <meta property="og:image" content="https://metoo-baby.pages.dev/img/12_pulgadas/001_modelo_001.jpg" />
 
   <!-- Favicon SVG inline -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23FDE8E9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='34' fill='%23DB2777'%3EM%3C/text%3E%3C/svg%3E" />
@@ -21,9 +22,13 @@
   <link rel="stylesheet" href="css/tailwind.min.css?v=1" />
   <link rel="stylesheet" href="style.css?v=2" />
   <style>
-    #categoryFilters { scrollbar-width: thin; scrollbar-color: #F4A2A8 transparent; cursor: grab; }
+    #categoryFilters { min-height: 52px; scrollbar-width: thin; scrollbar-color: #F4A2A8 transparent; cursor: grab; }
     #categoryFilters > button { flex-shrink: 0; }
     #categoryFilters.dragging, #categoryFilters.dragging button { cursor: grabbing; user-select: none; }
+    #resultsCounter { min-height: 2em; }
+    .section-tab.active, .filter-btn.active { color: #581c35; }
+    #productsGrid:empty { min-height: 420px; }
+    @media (min-width: 640px) { #productsGrid:empty { min-height: 360px; } }
   </style>
 </head>
 <body class="bg-pastel-cream text-pastel-text antialiased selection:bg-pastel-pink">
@@ -233,10 +238,10 @@
   </div>
 
   <div class="text-center text-xs p-3"><span id="stockStatus" role="status"></span> <button id="refreshStockBtn" type="button" class="underline">Comprobar disponibilidad</button></div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="productos.js?v=4"></script>
-  <script src="js/shared.js?v=1"></script>
-  <script src="js/inventory.js?v=1"></script>
-  <script src="js/catalog.js?v=3"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="productos.js?v=4"></script>
+  <script defer src="js/shared.js?v=1"></script>
+  <script defer src="js/inventory.js?v=1"></script>
+  <script defer src="js/catalog.js?v=68"></script>
 </body>
 </html>

@@ -10,11 +10,13 @@ for (const p of products) for (const folder of ['img-webp','img-detail']) {
   const file = p.imagen.replace(/^img\//, folder+'/') + '.webp';
   if (!fs.existsSync(file)) throw Error('Imagen faltante: '+file);
 }
-const files = ['index.html','admin.html','productos.js','style.css','js','img-webp','img-detail',css,'img/12_pulgadas/001_modelo_001.jpg'];
+const files = ['_headers','robots.txt','sitemap.xml','index.html','admin.html','productos.js','style.css','js','img-webp','img-detail',css,'img/12_pulgadas/001_modelo_001.jpg'];
 for (const f of files) if (!fs.existsSync(f)) throw Error('Falta '+f);
 const dest = path.join(root,'dist');
 fs.rmSync(dest,{recursive:true,force:true});
 for (const f of files) { const target=path.join(dest,f); fs.mkdirSync(path.dirname(target),{recursive:true}); fs.cpSync(f,target,{recursive:true}); }
+const countFiles=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((n,e)=>n+(e.isDirectory()?countFiles(path.join(d,e.name)):1),0);
+if(countFiles(dest)+1>20000) throw Error('Límite operativo de archivos excedido');
 console.log(`Despliegue preparado: ${products.length} productos, carpeta dist/`);
 // Only the publication endpoint invokes Pages Functions; static catalog stays static.
 fs.writeFileSync(path.join(dest,'_routes.json'),JSON.stringify({version:1,include:['/api/publish','/api/history'],exclude:[]}));
