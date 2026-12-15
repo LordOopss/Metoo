@@ -16,3 +16,5 @@ const dest = path.join(root,'dist');
 fs.rmSync(dest,{recursive:true,force:true});
 for (const f of files) { const target=path.join(dest,f); fs.mkdirSync(path.dirname(target),{recursive:true}); fs.cpSync(f,target,{recursive:true}); }
 console.log(`Despliegue preparado: ${products.length} productos, carpeta dist/`);
+// Only the publication endpoint invokes Pages Functions; static catalog stays static.
+fs.writeFileSync(path.join(dest,'_routes.json'),JSON.stringify({version:1,include:['/api/publish'],exclude:[]}));
