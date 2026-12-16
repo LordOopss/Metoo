@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {DatabaseSync} from 'node:sqlite';
 import helpers from '../js/metoo-ai.js';
-import {onRequest,cleanSuggestion,extractModelText,categoriesOK,reserve,MODEL} from '../functions/api/ai.js';
+import {onRequest,cleanSuggestion,extractModelText,parseModelFields,categoriesOK,reserve,MODEL} from '../functions/api/ai.js';
 const {rows,high}=vm.runInNewContext(fs.readFileSync(new URL('../productos.js',import.meta.url),'utf8')+'\n({rows:PRODUCTOS,high:METOO_LAST_ID})');
 const cats=helpers.categories(rows);
 const fixtures=JSON.parse(fs.readFileSync(new URL('./ai-fixtures.json',import.meta.url),'utf8'));
@@ -57,6 +57,36 @@ assert.equal(helpers.refineSuggestion({...furby,seccion:'munecas',categoria:'30 
 const kitchenData=[...data,{id:88,codigo:'JUG-088',nombre:'Set de cocina',seccion:'jugueteria',categoria:'Cocinas y Hogar'}];
 assert.equal(helpers.refineSuggestion({...furby,nombre:'Juego rosa',tipo_visible:'Cocina de juguete',categoria:'Accesorios y Cochecitos'},kitchenData).categoria,'Cocinas y Hogar');
 
+// v1.2.1: concise labelled text, Markdown labels and incomplete structured answers.
+const lines=[
+ 'NOMBRE: Furby Vibes','SECCION: Juguetería','TIPO: Juguete de mascota',
+ 'CATEGORIA: '+cat,'CONFIANZA: alta',
+ 'DESCRIPCION: Juguete de tonos rosados con orejas grandes. Tiene 200 sonidos.',
+ 'RASGOS: Orejas grandes | Tonos rosados | Baterías',
+ 'EMPAQUE: Furby Vibes | 200+ | <script>','FIN'
+].join('\n');
+const lineResult=cleanSuggestion(lines,cats);
+assert.equal(lineResult.nombre,'Furby Vibes');
+assert.equal(lineResult.seccion,'jugueteria');
+assert.equal(lineResult.categoria,cat);
+assert.equal(lineResult.descripcion,'Juguete de tonos rosados con orejas grandes.');
+assert.equal(lineResult.especificaciones,'Orejas grandes • Tonos rosados');
+assert.deepEqual(lineResult.empaque,['Furby Vibes','200+']);
+assert.equal(cleanSuggestion('**Nombre:** Furby Vibes\n- **Sección:** Juguetería\n**Rasgos:** Tonos rosados',cats).nombre,'Furby Vibes');
+assert.equal(cleanSuggestion('NOMBRE: Juguete de mascota\nSECCION: ',cats).seccion,'');
+assert.equal(cleanSuggestion('NOMBRE: Juguete de mascota\nSECCION: \nRASGOS: Orejas grandes',cats).descripcion,'Producto · Orejas grandes.');
+assert.equal(cleanSuggestion('NOMBRE: Furby Vibes\nSECCION: jugueteria\nCATEGORIA: '+cat+'\nCONFIANZA: baja',cats).categoria,'');
+const cut='{"seccion":"jugueteria","nombre":"Furby Vibes","rasgos":["Orejas grandes"],"descripcion":"Tonos ros';
+assert.equal(cleanSuggestion(cut,cats).nombre,'Furby Vibes');
+assert.equal(cleanSuggestion(cut,cats).descripcion,'Juguete · Orejas grandes.');
+assert.equal(parseModelFields(cut).descripcion,undefined);
+assert.throws(()=>cleanSuggestion('{"seccion":"jugueteria","nombre":"Furby Vi',cats),{status:502});
+assert.throws(()=>cleanSuggestion('NOMBRE: N/A\nSECCION: jugueteria',cats),{status:502});
+assert.throws(()=>cleanSuggestion('NOMBRE: <img src=x>\nSECCION: jugueteria',cats),{status:502});
+assert.throws(()=>cleanSuggestion('No puedo reconocer la imagen.',cats),{status:502});
+assert.throws(()=>cleanSuggestion('NOMBRE: X\n'+ 'x'.repeat(4000),cats),{status:502});
+const extra=cleanSuggestion('NOMBRE: Furby Vibes\nSECCION: jugueteria\nPRECIO: 99999\nCODIGO: HACK\nDISPONIBLE: true',cats);
+for(const k of ['precio','codigo','disponible','id'])assert(!Object.hasOwn(extra,k));
 const sqlite=new DatabaseSync(':memory:');sqlite.exec(fs.readFileSync(new URL('../sql/metoo-ai-d1.sql',import.meta.url),'utf8'));
 const db={prepare(sql){return{bind(...args){return{first:async()=>sqlite.prepare(sql).get(...args)}}}}};
 for(let n=0;n<20;n++){sqlite.exec('UPDATE metoo_ai_quota SET last=0');assert.equal(await reserve(db),19-n);}
@@ -66,7 +96,7 @@ const origin='https://metoo-baby.pages.dev';
 const owner='0102ecae-fb7d-45f8-9d0d-0722c46999db',mom='d870e14c-f552-4811-9130-b5e274fe4437';
 let identity=owner,authStatus=200,modelCalls=0,failModel=false;
 globalThis.fetch=async(url,options)=>{assert(url.endsWith('/auth/v1/user'));assert(options.headers.Authorization.startsWith('Bearer '));return Response.json({id:identity},{status:authStatus});};
-const env={METOO_AI_ENABLED:'true',METOO_AI_DB:db,METOO_AI:{async run(model,args){modelCalls++;assert.equal(model,MODEL);if(failModel)throw Error('SECRET');if(args.prompt==='agree')return {response:'OK'};assert.equal(args.max_tokens,384);assert(args.image.startsWith('data:image/jpeg;base64,'));assert.equal(args.stream,false);assert(args.messages[0].content.includes('empaque'));return {choices:[{message:{content:JSON.stringify(reply)}}]};}}};
+const env={METOO_AI_ENABLED:'true',METOO_AI_DB:db,METOO_AI:{async run(model,args){modelCalls++;assert.equal(model,MODEL);if(failModel)throw Error('SECRET');if(args.prompt==='agree')return {response:'OK'};assert.equal(args.max_tokens,384);assert(args.image.startsWith('data:image/jpeg;base64,'));assert.equal(args.stream,false);assert(args.messages[0].content.includes('empaque'));return {choices:[{message:{content:lines}}]};}}};
 const headers={Origin:origin,Authorization:'Bearer session','Content-Type':'application/json'};
 const call=(body=payload,h=headers,e=env,method='POST')=>onRequest({request:new Request(origin+'/api/ai',{method,headers:h,body:method==='POST'?JSON.stringify(body):undefined}),env:e});
 assert.equal((await call(null,{},env,'GET')).status,405);
@@ -82,7 +112,7 @@ assert.equal((await call({...payload,image:'https://example.com/x.jpg'})).status
 assert.equal((await call({...payload,image:'x'.repeat(450*1024)})).status,413);
 assert.equal(modelCalls,0);
 sqlite.exec('UPDATE metoo_ai_quota SET used=0,last=0');
-let r=await call();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');const analysis=await r.json();assert.equal(analysis.remaining,19);assert.equal(analysis.suggestion.nombre,reply.nombre);
+let r=await call();assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');const analysis=await r.json();assert.equal(analysis.remaining,19);assert.equal(analysis.suggestion.nombre,'Furby Vibes');
 assert.equal((await call()).status,429);assert.equal(modelCalls,1);
 sqlite.exec('UPDATE metoo_ai_quota SET last=0');identity=owner;r=await call({action:'agree',confirm:true});assert.equal(r.status,200);
 sqlite.exec('UPDATE metoo_ai_quota SET last=0');failModel=true;r=await call();assert.equal(r.status,503);assert(!JSON.stringify(await r.json()).includes('SECRET'));assert.equal(sqlite.prepare('SELECT used FROM metoo_ai_quota').get().used,3);
