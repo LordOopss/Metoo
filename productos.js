@@ -3,7 +3,7 @@ const TIENDA_CONFIG = {
   "nombreTienda": "Metoo Baby"
 };
 const MODELOS_AGOTADOS = [9,23,26,32,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
-const METOO_LAST_ID = 455;
+const METOO_LAST_ID = 472;
 const PRODUCTOS = [
   {
     "id": 1,
@@ -5259,6 +5259,186 @@ const PRODUCTOS = [
     "descripcion": "Figura de Metal Sonic con diseño metálico azul, rojo y plateado, pensada para estirar, apretar y volver a crear aventuras de Sonic the Hedgehog.",
     "especificaciones": "Goo Jit Zu / Sonic the Hedgehog; modelo Stretchy Metal Sonic; se estira hasta 3 veces su tamaño según empaque; edad indicada: 4+ años.",
     "id": 439,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0042",
+    "nombre": "Marvel Hulk Gamma Smash Fists – Puños de Hulk",
+    "seccion": "jugueteria",
+    "categoria": "Figuras y Acción",
+    "precio": 110000,
+    "imagen": "img/nuevos/03b60c0e-d08a-4fb7-a72e-424c824e7ad5.jpg",
+    "descripcion": "Par de puños verdes de Hulk para caracterizarse como el superhéroe y recrear escenas de acción en el juego imaginativo.",
+    "especificaciones": "Hasbro / Marvel Studios; línea Spider-Man Brand New Day; incluye 2 puños de juego; color verde; edad indicada: 5+ años.",
+    "id": 457,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0043",
+    "nombre": "furReal Lola Train & Play Frenchie – Perrita interactiva",
+    "seccion": "jugueteria",
+    "categoria": "Mascotas Interactivas",
+    "precio": 300000,
+    "imagen": "img/nuevos/9ee38375-e29d-40c3-b15f-cfb60d528981.webp",
+    "descripcion": "Adorable perrita bulldog francés de peluche, color beige y collar morado, que responde a órdenes de voz y realiza movimientos y sonidos como una mascota.",
+    "especificaciones": "furReal / Just Play; variante Lola; responde a 7 órdenes; modos de idioma inglés, español y francés; camina, se sienta y mueve la cabeza; edad indicada: 4+ años.",
+    "id": 458,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0044",
+    "nombre": "Play-Doh Kawaii Mix & Play – Kit sensorial aromático",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 140000,
+    "imagen": "img/nuevos/b8263401-d499-4571-87bb-ab8624394da7.jpg",
+    "descripcion": "Colección de masas sensoriales con aromas y texturas variadas para mezclar, estirar y crear combinaciones de colores con complementos decorativos.",
+    "especificaciones": "Play-Doh; edición Kawaii; 10 recipientes, 652 g totales según empaque; texturas Butter, Foam, Cloud y Super Stretch; complementos de mezcla; edad indicada: 4+ años.",
+    "id": 459,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0045",
+    "nombre": "PRISM Custom Jewelry Case – Maletín de bisutería rosa",
+    "seccion": "jugueteria",
+    "categoria": "Belleza y Accesorios",
+    "precio": 240000,
+    "imagen": "img/nuevos/f13a8879-59bb-4f10-84f6-91cb69b4b272.jpg",
+    "descripcion": "Maletín rosa para diseñar pulseras, collares y otros accesorios personalizados con cuentas, letras, dijes y decoraciones de distintos colores.",
+    "especificaciones": "PRISM; 2000+ cuentas y dijes; permite crear 75+ accesorios; bandeja organizadora extraíble y asa de transporte; incluye decoraciones y guía; edad recomendada: 8+ años.",
+    "id": 460,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0046",
+    "nombre": "Member’s Mark Gourmet Breakfast Playset – Desayuno rosa",
+    "seccion": "jugueteria",
+    "categoria": "Cocinas y Hogar",
+    "precio": 200000,
+    "imagen": "img/nuevos/859585ac-a289-490d-b05d-706414bb9948.jpg",
+    "descripcion": "Set de cocina de juguete en color rosa para preparar desayunos imaginarios, con waflera, utensilios y alimentos de juego.",
+    "especificaciones": "Member’s Mark; waflera giratoria con apertura y cierre y temporizador sonoro según empaque; cocina/plancha, sartén y alimentos de juguete; jarra de sirope simulado; edad indicada: 3+ años.",
+    "id": 461,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0047",
+    "nombre": "First Kitchen Appliance Trio – Set de electrodomésticos rosa",
+    "seccion": "jugueteria",
+    "categoria": "Cocinas y Hogar",
+    "precio": 200000,
+    "imagen": "img/nuevos/3f067526-6566-4977-8f3c-b6641236b7b8.jpg",
+    "descripcion": "Trío de electrodomésticos de juguete en color rosa pastel para simular la preparación del desayuno y jugar a cocinar.",
+    "especificaciones": "Línea First Kitchen Appliance Trio; incluye batidora, cafetera y tostadora de juguete; accesorios visibles: recipiente, jarra y tostadas; referencia 38186 según empaque; edad indicada: 3+ años.",
+    "id": 462,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0048",
+    "nombre": "Snoring Buddies – Zorrito dormilón con sonidos y luces",
+    "seccion": "jugueteria",
+    "categoria": "Peluches y Bebés",
+    "precio": 160000,
+    "imagen": "img/nuevos/fb59f791-88d5-4188-8cf4-95199fe32878.jpg",
+    "descripcion": "Lámpara y máquina de sonidos decorativa con forma de zorro dormido. Su vientre imita el movimiento de respiración y ofrece funciones de iluminación y sonido.",
+    "especificaciones": "Snoring Buddies; modelo 1929849; 9 sonidos integrados; altavoz inalámbrico Bluetooth; luces de colores con control táctil y remoto; temporizador; incluye control remoto.",
+    "id": 463,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0049",
+    "nombre": "ZURU My Mini Baby Disney – Cápsula sorpresa",
+    "seccion": "jugueteria",
+    "categoria": "Muñecas Sorpresa",
+    "precio": 140000,
+    "imagen": "img/nuevos/21f3e770-6825-4f5c-a066-ed54cb52ec22.jpg",
+    "descripcion": "Cápsula coleccionable con un mini bebé sorpresa inspirado en personajes Disney, acompañado de accesorios en miniatura para el juego y la colección.",
+    "especificaciones": "ZURU My Mini Baby x Disney; 6 modelos coleccionables; inspiración Stitch, Moana y Winnie the Pooh; contenido sorpresa; se vende por cápsula; edad indicada: 3+ años.",
+    "id": 464,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0050",
+    "nombre": "Disney Stitch Many Moods Angel – Peluche interactivo",
+    "seccion": "jugueteria",
+    "categoria": "Mascotas Interactivas",
+    "precio": 180000,
+    "imagen": "img/nuevos/93133e72-30d1-4bb6-b5e0-bf5c97b89bf5.jpg",
+    "descripcion": "Peluche rosa de Angel con ojos expresivos y reacciones que cambian el estado de ánimo durante el juego.",
+    "especificaciones": "Disney Stitch; modelo Many Moods Angel; más de 50 sonidos y efectos; ojos LCD; distintas reacciones; edad indicada: 3+ años.",
+    "id": 465,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0052",
+    "nombre": "ZURU Pets Alive Mommy Elephant & Baby Surprise",
+    "seccion": "jugueteria",
+    "categoria": "Mascotas Interactivas",
+    "precio": 250000,
+    "imagen": "img/nuevos/61521e71-ce66-44d9-840c-d8002123602e.jpg",
+    "descripcion": "Elefanta de peluche interactiva con sonidos y movimiento que permite descubrir sus crías sorpresa y jugar a que la familia la sigue.",
+    "especificaciones": "ZURU Pets Alive; Mommy Elephant & Baby Surprise; elefanta que camina y bebés sorpresa; sonidos de elefantes; requiere 3 pilas AA; edad indicada: 3+ años.",
+    "id": 467,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0053",
+    "nombre": "Bluey – Máquina musical de burbujas No-Spill",
+    "seccion": "jugueteria",
+    "categoria": "Aire Libre y Agua",
+    "precio": 95000,
+    "imagen": "img/nuevos/44e4784b-c16e-4c73-bcee-49e33433b22a.jpg",
+    "descripcion": "Máquina de burbujas inspirada en Bluey con música y diseño de personaje para crear corrientes de burbujas durante el juego.",
+    "especificaciones": "Bluey; No-Spill Musical Bubble Machine; 118 ml de solución para burbujas; función musical; edad indicada: 3+ años.",
+    "id": 468,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0054",
+    "nombre": "Magic Sphere Mini Pro – Esfera voladora LED azul",
+    "seccion": "jugueteria",
+    "categoria": "Juegos de Mesa y Destreza",
+    "precio": 85000,
+    "imagen": "img/nuevos/ee3f52cd-40b8-4c90-bea4-d5840bbdb033.jpg",
+    "descripcion": "Esfera voladora azul con luces multicolor y efectos de giro para practicar trucos, lanzamientos y movimientos tipo búmeran.",
+    "especificaciones": "Magic Sphere Mini Pro; color azul; guía LED integrada, efectos de luz y acción búmeran; incluye cargador USB según ficha del producto; edad indicada: 6+ años.",
+    "id": 469,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0055",
+    "nombre": "Compound Kings Giant Compound Sensory Tub – Sweet Treats",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 180000,
+    "imagen": "img/nuevos/e5075872-c83a-41ee-83e0-ec7bc0269e34.jpg",
+    "descripcion": "Balde sensorial de gran tamaño con slimes aromáticos y materiales para crear mezclas, texturas y figuras inspiradas en dulces.",
+    "especificaciones": "Compound Kings / WeCool; 1,03 kg según empaque; slimes Clearz, Butter y otras texturas; 3 moldes; decoraciones y sorpresa; edad indicada: 4+ años.",
+    "id": 470,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0056",
+    "nombre": "Bratz Sassy Stampede – Jade",
+    "seccion": "jugueteria",
+    "categoria": "Muñecas de Moda",
+    "precio": 110000,
+    "imagen": "img/nuevos/23223602-b3dd-49da-9950-4adccfe0e38a.jpg",
+    "descripcion": "Muñeca Jade con estilo vaquero en tono fucsia, cabello negro largo y un conjunto decorado con motivos plateados.",
+    "especificaciones": "Bratz / MGA Entertainment; colección Sassy Stampede; personaje Jade; vestuario rosa, cinturón, botas y sombrero vaquero; 1 muñeca; edad indicada: 6+ años.",
+    "id": 471,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0057",
+    "nombre": "Bratz Sassy Stampede – Yasmin",
+    "seccion": "jugueteria",
+    "categoria": "Muñecas de Moda",
+    "precio": 110000,
+    "imagen": "img/nuevos/d80269d1-4671-4555-85de-7b1b1c52817e.jpg",
+    "descripcion": "Muñeca Yasmin con estilo vaquero en tonos celeste y blanco, cabello dorado y accesorios que complementan su look western.",
+    "especificaciones": "Bratz / MGA Entertainment; colección Sassy Stampede; personaje Yasmin; vestido celeste y blanco, cinturón, botas y sombrero vaquero; 1 muñeca; edad indicada: 6+ años.",
+    "id": 472,
     "disponible": true
   }
 ];
