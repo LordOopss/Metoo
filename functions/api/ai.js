@@ -20,6 +20,57 @@ export function categoriesOK(value){
   if(seen.has(key))fail(400,'Categorías duplicadas.');seen.add(key);return y;
  });
 }
+
+export function extractModelText(value, depth=0) {
+  if (depth > 6 || value == null) return "";
+
+  if (typeof value === "string") {
+    return value.trim();
+  }
+
+  if (Array.isArray(value)) {
+    return value
+      .slice(0, 16)
+      .map(v => extractModelText(v, depth + 1))
+      .filter(Boolean)
+      .join("\\n");
+  }
+
+  if (typeof value !== "object") return "";
+
+  if (
+    typeof value.nombre === "string" &&
+    typeof value.seccion === "string"
+  ) {
+    return JSON.stringify({
+      nombre: value.nombre,
+      seccion: value.seccion,
+      categoria: value.categoria,
+      descripcion: value.descripcion,
+      especificaciones: value.especificaciones
+    });
+  }
+
+  const candidates = [
+    value.response,
+    value.result,
+    value.choices?.[0]?.message?.content,
+    value.choices?.[0]?.text,
+    value.message?.content,
+    value.content,
+    value.output_text,
+    value.text,
+    value.output
+  ];
+
+  for (const candidate of candidates) {
+    const text = extractModelText(candidate, depth + 1);
+    if (text) return text;
+  }
+
+  return "";
+}
+
 export function cleanSuggestion(raw,cats){
  if(typeof raw!=='string'||raw.length>4000)fail(502,'Respuesta no válida. Completa los datos manualmente.');
  let x;try{x=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{fail(502,'La IA no devolvió una ficha válida. Completa los datos manualmente.');}
@@ -95,6 +146,6 @@ export async function onRequest({request,env}){
   // Si falla la inferencia el intento sigue contabilizado; no hay reintentos automáticos.
   let result;try{result=await env.METOO_AI.run(MODEL,args);}catch{fail(503,'Modelo no disponible, licencia pendiente o cuota de Cloudflare agotada. Continúa manualmente.');}
   if(input.action==='agree')return json({ok:true,remaining});
-  return json({ok:true,suggestion:cleanSuggestion(result?.response,cats),remaining});
+  return json({ok:true,suggestion:cleanSuggestion(extractModelText(result),cats),remaining});
  }catch(e){return json({error:e.status?e.message:'Metoo AI no está disponible. Puedes continuar manualmente.'},e.status||503);}
 }
