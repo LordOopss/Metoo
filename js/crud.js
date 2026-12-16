@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const aiPanel=document.createElement('section');
   aiPanel.id='crudAi';aiPanel.hidden=true;
   aiPanel.style.cssText='border:1px solid #e4a0ad;border-radius:12px;padding:12px;margin:12px 0;background:#fff7f9;overflow-wrap:anywhere';
-  aiPanel.innerHTML=`<h3 class="font-bold">Metoo AI · Asistente visual</h3>
+  aiPanel.innerHTML=`<h3 class="font-bold">Metoo AI 1.2 · Asistente visual</h3>
   <p class="text-sm">Selecciona la foto y pulsa Analizar. Solo se envía a Cloudflare una copia reducida de la foto. No se publica nada automáticamente.</p>
   <button id="aiAnalyze" type="button" disabled>✦ Analizar fotografía</button>
   <button id="aiCode" type="button">Sugerir código</button>
@@ -66,12 +66,15 @@ document.addEventListener('DOMContentLoaded', () => {
   $('crud_seccion').addEventListener('change',updateCategories);
   $('aiCode').onclick=()=>{if(!activeNew())return;try{if($('crud_codigo').value.trim()&&!confirm('¿Reemplazar el código escrito?'))return;suggestCode(familyFor($('crud_seccion').value,$('crud_categoria').value));warnDuplicates(values());aiStatus('Código sugerido. Revisa la serie y los campos antes de guardar.');}catch(e){aiStatus(e.message);}};
   function showSuggestion(s){
-    aiSuggestion=s;$('aiPreview').replaceChildren();
-    for(const [label,value] of [['Nombre',s.nombre],['Sección',s.seccion==='munecas'?'Muñecas':s.seccion==='jugueteria'?'Juguetería':'Sin determinar'],['Categoría sugerida',s.categoria||'Confirma manualmente'],['Descripción',s.descripcion],['Especificaciones',s.especificaciones||'Sin verificar']]){
+    s=MetooAI.refineSuggestion(s,rows);aiSuggestion=s;$('aiPreview').replaceChildren();
+    for(const [label,value] of [['Nombre',s.nombre],['Sección',s.seccion==='munecas'?'Muñecas':s.seccion==='jugueteria'?'Juguetería':'Sin determinar'],['Categoría sugerida',s.categoria||'Confirma manualmente'],['Descripción',s.descripcion||'Sin rasgos verificables; completa manualmente'],['Especificaciones',s.especificaciones||'Sin verificar']]){
       const line=document.createElement('p');line.textContent=label+': '+value;$('aiPreview').append(line);
     }
+    const source=document.createElement('p');source.textContent='Categoría: '+s.categorySource;$('aiPreview').append(source);
+    if(s.related?.length){const list=document.createElement('p');list.textContent='Referencias del catálogo (no necesariamente duplicados): '+s.related.map(p=>p.codigo+' · '+p.nombre).join(' | ');$('aiPreview').append(list);}
+    const packaging=document.createElement('p');packaging.textContent='Texto detectado en el empaque (solo referencia; comprueba que sea legible): '+(s.empaque?.length?s.empaque.join(' · '):'No se leyó texto con claridad');$('aiPreview').append(packaging);
     const sel=$('aiCategory');sel.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Selecciona una categoría existente o déjala para completar manualmente';sel.append(empty);
-    for(const c of MetooAI.categories(rows).filter(c=>!s.seccion||c.seccion===s.seccion)){const o=document.createElement('option');o.value=JSON.stringify(c);o.textContent=(s.seccion?'':(c.seccion==='munecas'?'Muñecas · ':'Juguetería · '))+c.categoria;sel.append(o);}
+    for(const c of MetooAI.categories(rows)){const o=document.createElement('option');o.value=JSON.stringify(c);o.textContent=(c.seccion==='munecas'?'Muñecas · ':'Juguetería · ')+c.categoria;sel.append(o);}
     if(s.categoria&&s.seccion)sel.value=JSON.stringify({seccion:s.seccion,categoria:s.categoria});
     $('aiFamily').value=familyFor(s.seccion||$('crud_seccion').value,s.categoria);$('aiReview').hidden=false;$('aiConfirm').checked=false;refreshAi();
     warnDuplicates({...values(),nombre:s.nombre,seccion:s.seccion||$('crud_seccion').value});
@@ -85,15 +88,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const family=$('aiFamily').value;
     if((section==='jugueteria')!==(family==='toy')){aiStatus('La serie debe corresponder a la sección seleccionada.');return;}
     const current=values();
-    if(['nombre','descripcion','especificaciones','categoria'].some(k=>current[k])&&!confirm('¿Usar la propuesta y reemplazar los campos de texto actuales? El precio y la foto no cambian.'))return;
+    if(['nombre','descripcion','especificaciones','categoria'].some(k=>current[k])&&!confirm('¿Usar la propuesta? Se reemplazan los datos sugeridos que no estén vacíos. El precio y la foto no cambian.'))return;
     try{
       const code=current.codigo||MetooAI.nextCode(rows.concat(retired),high,family);
       const expected=family==='toy'?/^JUG-\d+$/i:family==='interactive'?/^REF-\d+$/i:/^\d+$/;
       if(!expected.test(code)){aiStatus('El código escrito no corresponde a la serie. Corrígelo o bórralo y vuelve a aplicar.');return;}
       $('crud_codigo').value=code;$('crud_seccion').value=section;
-      $('crud_categoria').value=category?.categoria||'';
+      $('crud_categoria').value=category?.categoria||(current.seccion===section?current.categoria:'');
       $('crud_nombre').value=family==='toy'?s.nombre:MetooAI.dollName(code,family);
-      $('crud_descripcion').value=s.descripcion;$('crud_especificaciones').value=s.especificaciones;
+      $('crud_descripcion').value=s.descripcion||(current.seccion===section?current.descripcion:'');$('crud_especificaciones').value=s.especificaciones||(current.seccion===section?current.especificaciones:'');
       updateCategories();clearSuggestion();warnDuplicates(values());
       aiStatus('Datos rellenados. Confirma categoría, características y precio antes de guardar en borrador.');
     }catch(e){aiStatus(e.message);}
@@ -106,12 +109,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const same=()=>aiTask===controller&&generation===gen&&owner===uid&&activeNew();
     try{
       const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session||data.session.user.id!==uid)throw Error('Inicia sesión nuevamente.');
-      const payload=action==='agree'?{action,confirm:true}:{action,categories:MetooAI.categories(rows),image:await MetooAI.jpeg(photo.thumb.blob)};
+      const payload=action==='agree'?{action,confirm:true}:{action,categories:MetooAI.categories(rows),image:await MetooAI.jpeg(photo.detail.blob)};
       if(!same())return;
       const r=await fetch('/api/ai',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
       let result;try{result=await r.json();}catch{throw Error('La función de IA no está disponible.');}
       if(!same())return;if(!r.ok||!result.ok)throw Error(result.error||'IA no disponible.');
-      if(action==='analyze'){showSuggestion(result.suggestion);aiStatus('Propuesta generada. Revisa y confirma. Intentos restantes hoy: '+result.remaining+'.');}
+      if(action==='analyze'){showSuggestion(result.suggestion);aiStatus('Propuesta generada. Revisa y confirma los datos y las referencias. Intentos restantes hoy: '+result.remaining+'.');}
       else aiStatus('Activación solicitada correctamente. Ya puedes probar una fotografía.');
     }catch(e){if(same())aiStatus((e.name==='AbortError'?'Tiempo de espera agotado.':e.message)+' Puedes continuar manualmente.');}
     finally{clearTimeout(timeout);if(aiTask===controller){aiTask=null;refreshAi();}}
