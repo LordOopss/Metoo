@@ -2,8 +2,8 @@ const TIENDA_CONFIG = {
   "whatsappNumero": "573006730679",
   "nombreTienda": "Metoo Baby"
 };
-const MODELOS_AGOTADOS = [23,26,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
-const METOO_LAST_ID = 428;
+const MODELOS_AGOTADOS = [9,23,26,32,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
+const METOO_LAST_ID = 455;
 const PRODUCTOS = [
   {
     "id": 1,
@@ -108,7 +108,7 @@ const PRODUCTOS = [
     "nombre": "Bebé Reborn Modelo #009",
     "categoria": "30 cm • Silicona",
     "precio": 980000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/12_pulgadas/009_modelo_009.jpg",
     "descripcion": "Bebé fabricado en silicona platino maciza, súper flexible y suave al tacto, muy parecido a un bebé real.",
     "especificaciones": "30 cm • Silicona platino súper flexible"
@@ -384,7 +384,7 @@ const PRODUCTOS = [
     "nombre": "Bebé Reborn Modelo #032",
     "categoria": "33 cm • Funcional",
     "precio": 1100000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/13_pulgadas/032_modelo_032.jpg",
     "descripcion": "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le da agua y hace chichí.",
     "especificaciones": "33 cm • Silicona platino funcional (toma agua y hace chichí)"
@@ -5140,5 +5140,125 @@ const PRODUCTOS = [
     "imagen": "img/Catalogo_2/134_Spidey_And_His_Amazing_Friends_Set_De_Dino_Grúa_Arácnida.png",
     "descripcion": "Vehículo grúa con temática arácnida y dinosaurio inspirada en Spidey y sus amigos.",
     "especificaciones": "Spidey and His Amazing Friends"
+  },
+  {
+    "codigo": "MJ-261216-0030",
+    "nombre": "Play-Doh Cookie Bakery Playset – Fábrica de galletas",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 160000,
+    "imagen": "img/nuevos/33d403fc-dfe7-448d-98f9-87503007872b.jpg",
+    "descripcion": "Conviértete en un pequeño pastelero y crea galletas, tartas y postres imaginarios con masas de colores y herramientas de repostería de juguete.",
+    "especificaciones": "Hasbro / Play-Doh; 8 botes de masa (454 g en total); más de 20 piezas; bandeja de moldes, cortadores, rodillo y utensilios; edad indicada: 3+ años.",
+    "id": 429,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0031",
+    "nombre": "National Geographic Ultimate Gemstone Dig Kit",
+    "seccion": "jugueteria",
+    "categoria": "Educativos y Bebés",
+    "precio": 280000,
+    "imagen": "img/nuevos/599ca400-822f-42ec-8831-087630804d89.jpg",
+    "descripcion": "Kit de excavación para descubrir gemas reales dentro de un bloque y explorar el mundo de los minerales mediante una actividad práctica de ciencia.",
+    "especificaciones": "National Geographic; más de 100 gemas reales; incluye martillo, cincel y brocha; actividad STEM; contiene piezas pequeñas.",
+    "id": 430,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0032",
+    "nombre": "VTech Lil’ Critters Moosical Beads – Vaquita musical",
+    "seccion": "jugueteria",
+    "categoria": "Educativos y Bebés",
+    "precio": 110000,
+    "imagen": "img/nuevos/66211772-82da-4f43-8538-8436343c4b2f.jpg",
+    "descripcion": "Suave vaquita interactiva con aro fácil de agarrar y botones luminosos para acompañar las primeras experiencias con letras, números, formas y colores.",
+    "especificaciones": "VTech Baby; referencia 80-166000; 30+ canciones, melodías, sonidos y frases; texturas de peluche; edad indicada: desde el nacimiento (0–24 meses); requiere 2 pilas AAA.",
+    "id": 431,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0033",
+    "nombre": "VTech Learn & Spin Aquarium – Acuario musical giratorio",
+    "seccion": "jugueteria",
+    "categoria": "Educativos y Bebés",
+    "precio": 110000,
+    "imagen": "img/nuevos/d03943e7-f2d0-4d61-8e5d-7747371277c0.jpg",
+    "descripcion": "Acuario interactivo con animales marinos de colores. Al accionar el pulsador superior, las figuras giran mientras los botones activan sonidos y contenidos de aprendizaje.",
+    "especificaciones": "VTech Baby; 45+ canciones, melodías, sonidos y frases; enseña animales, colores y números; mecanismo giratorio y botones interactivos; edad indicada: 9+ meses.",
+    "id": 432,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0035",
+    "nombre": "Hot Wheels Monster Trucks Downhill Race & Go Playset",
+    "seccion": "jugueteria",
+    "categoria": "Vehículos y Pistas",
+    "precio": 320000,
+    "imagen": "img/nuevos/a17f096e-7fbf-46a0-9b53-105c2c27e969.jpg",
+    "descripcion": "Pista de carreras cuesta abajo que se transforma en transportador de vehículos. Permite organizar competencias, choques y acrobacias con Monster Trucks y carritos Hot Wheels.",
+    "especificaciones": "Mattel / Hot Wheels; referencia JNR62; pista de más de 1,2 m; 2 modos de juego; 3 Monster Trucks y 2 autos escala 1:64 según la edición; edad indicada: 4+ años.",
+    "id": 433,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0036",
+    "nombre": "Super Mario It’s-A Me, Mario! – Figura interactiva",
+    "seccion": "jugueteria",
+    "categoria": "Figuras y Acción",
+    "precio": 220000,
+    "imagen": "img/nuevos/525c9566-9d41-4e2e-9c81-9992b57081cf.jpg",
+    "descripcion": "Figura de Mario con su clásico overol azul, sonidos y frases del videojuego. Activa distintas reacciones al tocarlo y cambiar sus poses.",
+    "especificaciones": "JAKKS Pacific / Super Mario; altura aprox. 30,5 cm (12 pulgadas); 15 puntos de articulación; 30+ frases y efectos; 5 poses para desbloquear canciones; requiere 2 pilas AA; edad indicada: 3+ años.",
+    "id": 434,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0037",
+    "nombre": "Disney Mickey Mouse – Varita de burbujas con luces y sonidos",
+    "seccion": "jugueteria",
+    "categoria": "Aire Libre y Agua",
+    "precio": 80000,
+    "imagen": "img/nuevos/eab8ee44-ed7a-48f5-830e-a1aefd7d9cbc.jpg",
+    "descripcion": "Varita de burbujas con diseño de Mickey Mouse, mango rojo y efectos de luz y sonido para animar las actividades de juego.",
+    "especificaciones": "Disney Junior / Mickey; 118 ml de solución para burbujas; luces y sonidos; requiere 3 pilas AAA (no incluidas según empaque); edad indicada: 3+ años.",
+    "id": 435,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0038",
+    "nombre": "Transformers Rescue Bots Academy – Equipo de rescate",
+    "seccion": "jugueteria",
+    "categoria": "Figuras y Acción",
+    "precio": 180000,
+    "imagen": "img/nuevos/8536b1f5-7350-4e14-a769-595127ea337b.jpg",
+    "descripcion": "Set de cuatro robots de la Academia Rescue Bots para recrear misiones de rescate. Sus transformaciones sencillas permiten alternar entre robot y vehículo.",
+    "especificaciones": "Hasbro / Playskool Heroes; referencia E5099; Hot Shot, Whirl, Wedge y Hoist; 4 figuras de aprox. 11,4 cm; transformación 2 en 1 en un paso; edad indicada: 3+ años.",
+    "id": 436,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0039",
+    "nombre": "Disney Princess Playdate Rapunzel – Muñeca de 32 pulgadas",
+    "seccion": "jugueteria",
+    "categoria": "Muñecas de Moda",
+    "precio": 650000,
+    "imagen": "img/nuevos/48d381c7-b65e-413e-a35f-f5fccdc7af58.jpg",
+    "descripcion": "Muñeca de gran tamaño de Rapunzel, con vestido morado, larga cabellera rubia y accesorios de peinado para recrear aventuras inspiradas en Enredados.",
+    "especificaciones": "Disney Princess / JAKKS Pacific; altura aprox. 81 cm (32 pulgadas); muñeca articulada; vestido y accesorios para el cabello; incluye cepillo según el empaque.",
+    "id": 437,
+    "disponible": true
+  },
+  {
+    "codigo": "MJ-261216-0041",
+    "nombre": "Goo Jit Zu Metal Sonic – Figura elástica",
+    "seccion": "jugueteria",
+    "categoria": "Figuras y Acción",
+    "precio": 90000,
+    "imagen": "img/nuevos/40a33c64-728e-40c3-9ffa-154eae441e71.jpg",
+    "descripcion": "Figura de Metal Sonic con diseño metálico azul, rojo y plateado, pensada para estirar, apretar y volver a crear aventuras de Sonic the Hedgehog.",
+    "especificaciones": "Goo Jit Zu / Sonic the Hedgehog; modelo Stretchy Metal Sonic; se estira hasta 3 veces su tamaño según empaque; edad indicada: 4+ años.",
+    "id": 439,
+    "disponible": true
   }
 ];
