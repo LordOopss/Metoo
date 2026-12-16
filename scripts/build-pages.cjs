@@ -18,5 +18,5 @@ for (const f of files) { const target=path.join(dest,f); fs.mkdirSync(path.dirna
 const countFiles=d=>fs.readdirSync(d,{withFileTypes:true}).reduce((n,e)=>n+(e.isDirectory()?countFiles(path.join(d,e.name)):1),0);
 if(countFiles(dest)+1>20000) throw Error('Límite operativo de archivos excedido');
 console.log(`Despliegue preparado: ${products.length} productos, carpeta dist/`);
-// Only the publication endpoint invokes Pages Functions; static catalog stays static.
-fs.writeFileSync(path.join(dest,'_routes.json'),JSON.stringify({version:1,include:['/api/publish','/api/history'],exclude:[]}));
+// Only admin API endpoints invoke Pages Functions; the public catalog stays static.
+fs.writeFileSync(path.join(dest,'_routes.json'),JSON.stringify({version:1,include:['/api/publish','/api/history','/api/ai'],exclude:[]}));

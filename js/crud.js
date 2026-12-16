@@ -21,9 +21,106 @@ document.addEventListener('DOMContentLoaded', () => {
   const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.id='crudPhoto';
   const photoLabel=document.createElement('label');photoLabel.htmlFor=picker.id;photoLabel.textContent='Seleccionar fotografía (JPG, PNG o WebP)';
   const preview=document.createElement('div');preview.setAttribute('role','status');imageField.after(photoLabel,picker,preview);
-  function clearPhoto(){generation++;pending=null;busy=false;picker.value='';for(const u of urls)URL.revokeObjectURL(u);urls=[];preview.replaceChildren();}
+  // AI is optional, visible only when creating a new product. Existing CRUD remains usable.
+  const aiPanel=document.createElement('section');
+  aiPanel.id='crudAi';aiPanel.hidden=true;
+  aiPanel.style.cssText='border:1px solid #e4a0ad;border-radius:12px;padding:12px;margin:12px 0;background:#fff7f9;overflow-wrap:anywhere';
+  aiPanel.innerHTML=`<h3 class="font-bold">Metoo AI · Asistente visual</h3>
+  <p class="text-sm">Selecciona la foto y pulsa Analizar. Solo se envía a Cloudflare una copia reducida de la foto. No se publica nada automáticamente.</p>
+  <button id="aiAnalyze" type="button" disabled>✦ Analizar fotografía</button>
+  <button id="aiCode" type="button">Sugerir código</button>
+  <p id="aiStatus" role="status" aria-live="polite" class="text-sm"></p>
+  <div id="aiReview" hidden>
+    <p class="font-bold">Propuesta para revisar</p><div id="aiPreview"></div>
+    <label for="aiCategory">Confirma la categoría (especialmente medidas, material y funciones)</label>
+    <select id="aiCategory"></select>
+    <label for="aiFamily">Serie del código</label><select id="aiFamily"><option value="toy">Juguetería (JUG-)</option><option value="reborn">Reborn (001...)</option><option value="interactive">Interactiva (REF-)</option></select>
+    <label><input type="checkbox" id="aiConfirm" style="display:inline;width:auto"> Revisé la foto y los datos sugeridos. Quitaré lo que no pueda verificar.</label>
+    <button id="aiApply" type="button" disabled>Usar sugerencias</button>
+    <button id="aiDiscard" type="button">Descartar sugerencias</button>
+  </div>
+  <details id="aiSetup" hidden><summary>Activación inicial (Juanma)</summary>
+    <p>Solo una vez: lee las condiciones del modelo en <a href="https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">la documentación oficial</a>.</p>
+    <button id="aiAgree" type="button">Aceptar condiciones del modelo</button>
+  </details>
+  <p class="text-sm">El precio lo defines tú (0 = consultar). Si la IA no funciona, llena los campos como siempre.</p>`;
+  // Place above the fields so the mobile owner sees the assistant immediately.
+  $('crudFields').before(aiPanel);
+  // Keep the photo picker immediately before the assistant, with the same original controls.
+  const imageLabel=imageField.previousElementSibling;
+  aiPanel.before(imageLabel,imageField,photoLabel,picker,preview);
+  const catsList=document.createElement('datalist');catsList.id='crudCategoryList';$('crud_categoria').setAttribute('list',catsList.id);$('crudFields').append(catsList);
+  const duplicateStatus=document.createElement('p');duplicateStatus.id='crudDuplicateStatus';duplicateStatus.setAttribute('role','status');duplicateStatus.style.cssText='color:#9a3412;font-size:13px;white-space:pre-line;overflow-wrap:anywhere';$('crudFields').after(duplicateStatus);
+  let aiSuggestion=null,aiTask=null;
+  const aiStatus=t=>{$('aiStatus').textContent=t;};
+  const aiOwner=allowed[1];
+  const activeNew=()=>!!rows&&editing===null&&!$('crudForm').hidden&&dialog.open;
+  function refreshAi(){aiPanel.hidden=editing!==null;$('aiAnalyze').disabled=!pending||busy||!!aiTask;$('aiSetup').hidden=owner!==aiOwner;$('aiAgree').disabled=!!aiTask;$('aiApply').disabled=!aiSuggestion||!$('aiConfirm').checked||!!aiTask;}
+  function clearSuggestion(){aiSuggestion=null;$('aiReview').hidden=true;$('aiConfirm').checked=false;$('aiPreview').replaceChildren();refreshAi();}
+  function resetAi(){if(aiTask){aiTask.abort();aiTask=null;}clearSuggestion();aiStatus('');duplicateStatus.textContent='';}
+  function updateCategories(){catsList.replaceChildren();for(const c of MetooAI.categories(rows||[]).filter(c=>c.seccion===$('crud_seccion').value)){const o=document.createElement('option');o.value=c.categoria;catsList.append(o);}}
+  function values(){return Object.fromEntries(fields.map(([k])=>[k,$('crud_'+k).value.trim()]));}
+  function warnDuplicates(v){const all=(rows||[]).concat(retired);const hits=MetooAI.duplicates(v,all,editing,pending?.original?.name||'');if(pending?.fingerprint)for(const p of all){if(p.id===editing||photos.get(p.imagen)?.fingerprint!==pending.fingerprint)continue;const found=hits.find(h=>h.product.id===p.id);if(found)found.reasons.push('misma foto del borrador');else hits.unshift({product:p,reasons:['misma foto del borrador']});}hits.splice(8);duplicateStatus.textContent=hits.length?'Posibles duplicados (revisa antes de guardar):\n'+hits.map(h=>h.product.codigo+' · '+h.product.nombre+' ('+h.reasons.join(', ')+')').join('\n'):'';return hits;}
+  function familyFor(section,category){return section==='jugueteria'?'toy':/interactiv/i.test(category)?'interactive':'reborn';}
+  function suggestCode(family){const code=MetooAI.nextCode(rows.concat(retired),high,family);$('crud_codigo').value=code;if(family!=='toy'&&!$('crud_nombre').value.trim())$('crud_nombre').value=MetooAI.dollName(code,family);return code;}
+  $('crud_seccion').addEventListener('change',updateCategories);
+  $('aiCode').onclick=()=>{if(!activeNew())return;try{if($('crud_codigo').value.trim()&&!confirm('¿Reemplazar el código escrito?'))return;suggestCode(familyFor($('crud_seccion').value,$('crud_categoria').value));warnDuplicates(values());aiStatus('Código sugerido. Revisa la serie y los campos antes de guardar.');}catch(e){aiStatus(e.message);}};
+  function showSuggestion(s){
+    aiSuggestion=s;$('aiPreview').replaceChildren();
+    for(const [label,value] of [['Nombre',s.nombre],['Sección',s.seccion==='munecas'?'Muñecas':s.seccion==='jugueteria'?'Juguetería':'Sin determinar'],['Categoría sugerida',s.categoria||'Confirma manualmente'],['Descripción',s.descripcion],['Especificaciones',s.especificaciones||'Sin verificar']]){
+      const line=document.createElement('p');line.textContent=label+': '+value;$('aiPreview').append(line);
+    }
+    const sel=$('aiCategory');sel.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Selecciona una categoría existente o déjala para completar manualmente';sel.append(empty);
+    for(const c of MetooAI.categories(rows).filter(c=>!s.seccion||c.seccion===s.seccion)){const o=document.createElement('option');o.value=JSON.stringify(c);o.textContent=(s.seccion?'':(c.seccion==='munecas'?'Muñecas · ':'Juguetería · '))+c.categoria;sel.append(o);}
+    if(s.categoria&&s.seccion)sel.value=JSON.stringify({seccion:s.seccion,categoria:s.categoria});
+    $('aiFamily').value=familyFor(s.seccion||$('crud_seccion').value,s.categoria);$('aiReview').hidden=false;$('aiConfirm').checked=false;refreshAi();
+    warnDuplicates({...values(),nombre:s.nombre,seccion:s.seccion||$('crud_seccion').value});
+  }
+  $('aiCategory').onchange=()=>{if($('aiCategory').value){const c=JSON.parse($('aiCategory').value);$('aiFamily').value=familyFor(c.seccion,c.categoria);}};
+  $('aiConfirm').onchange=refreshAi;
+  $('aiDiscard').onclick=()=>{clearSuggestion();duplicateStatus.textContent='';aiStatus('Sugerencias descartadas. Puedes completar los campos manualmente.');};
+  $('aiApply').onclick=()=>{
+    if(!activeNew()||!aiSuggestion||!$('aiConfirm').checked)return;
+    const s=aiSuggestion,category=$('aiCategory').value?JSON.parse($('aiCategory').value):null,section=category?.seccion||s.seccion||$('crud_seccion').value;
+    const family=$('aiFamily').value;
+    if((section==='jugueteria')!==(family==='toy')){aiStatus('La serie debe corresponder a la sección seleccionada.');return;}
+    const current=values();
+    if(['nombre','descripcion','especificaciones','categoria'].some(k=>current[k])&&!confirm('¿Usar la propuesta y reemplazar los campos de texto actuales? El precio y la foto no cambian.'))return;
+    try{
+      const code=current.codigo||MetooAI.nextCode(rows.concat(retired),high,family);
+      const expected=family==='toy'?/^JUG-\d+$/i:family==='interactive'?/^REF-\d+$/i:/^\d+$/;
+      if(!expected.test(code)){aiStatus('El código escrito no corresponde a la serie. Corrígelo o bórralo y vuelve a aplicar.');return;}
+      $('crud_codigo').value=code;$('crud_seccion').value=section;
+      $('crud_categoria').value=category?.categoria||'';
+      $('crud_nombre').value=family==='toy'?s.nombre:MetooAI.dollName(code,family);
+      $('crud_descripcion').value=s.descripcion;$('crud_especificaciones').value=s.especificaciones;
+      updateCategories();clearSuggestion();warnDuplicates(values());
+      aiStatus('Datos rellenados. Confirma categoría, características y precio antes de guardar en borrador.');
+    }catch(e){aiStatus(e.message);}
+  };
+  async function callAi(action){
+    if(!activeNew()||aiTask||(action==='analyze'&&(!pending||busy)))return;
+    const controller=new AbortController(),photo=pending,uid=owner,gen=generation;
+    aiTask=controller;clearSuggestion();aiStatus(action==='agree'?'Activando modelo…':'Analizando fotografía…');refreshAi();
+    const timeout=setTimeout(()=>controller.abort(),45000);
+    const same=()=>aiTask===controller&&generation===gen&&owner===uid&&activeNew();
+    try{
+      const {data,error}=await supabaseClient.auth.getSession();if(error||!data.session||data.session.user.id!==uid)throw Error('Inicia sesión nuevamente.');
+      const payload=action==='agree'?{action,confirm:true}:{action,categories:MetooAI.categories(rows),image:await MetooAI.jpeg(photo.thumb.blob)};
+      if(!same())return;
+      const r=await fetch('/api/ai',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+      let result;try{result=await r.json();}catch{throw Error('La función de IA no está disponible.');}
+      if(!same())return;if(!r.ok||!result.ok)throw Error(result.error||'IA no disponible.');
+      if(action==='analyze'){showSuggestion(result.suggestion);aiStatus('Propuesta generada. Revisa y confirma. Intentos restantes hoy: '+result.remaining+'.');}
+      else aiStatus('Activación solicitada correctamente. Ya puedes probar una fotografía.');
+    }catch(e){if(same())aiStatus((e.name==='AbortError'?'Tiempo de espera agotado.':e.message)+' Puedes continuar manualmente.');}
+    finally{clearTimeout(timeout);if(aiTask===controller){aiTask=null;refreshAi();}}
+  }
+  $('aiAnalyze').onclick=()=>callAi('analyze');
+  $('aiAgree').onclick=()=>{if(owner===aiOwner&&confirm('¿Has leído y aceptas la licencia y política de uso de Meta enlazadas arriba? Esta acción activa el modelo para tu cuenta de Cloudflare.'))callAi('agree');};
+  function clearPhoto(){generation++;pending=null;busy=false;picker.value='';for(const u of urls)URL.revokeObjectURL(u);urls=[];preview.replaceChildren();resetAi();}
   function showPhoto(photo){for(const u of urls)URL.revokeObjectURL(u);urls=[];preview.replaceChildren();for(const [label,item] of [['Catálogo',photo.thumb],['Detalle',photo.detail]]){const box=document.createElement('div'),img=document.createElement('img');const u=URL.createObjectURL(item.blob);urls.push(u);img.src=u;img.alt=label;img.style.cssText='max-width:160px;max-height:160px;object-fit:contain';box.textContent=`${label}: ${item.width} × ${item.height} px · ${Math.round(item.blob.size/1024)} KiB`;box.append(img);preview.append(box);}}
-  picker.onchange=async()=>{const file=picker.files[0];if(!file)return;const token=++generation;busy=true;preview.textContent='Procesando fotografía…';try{const photo=await MetooPhotos.process(file);if(token!==generation)return;pending=photo;imageField.value=photo.path;showPhoto(photo);}catch(e){if(token===generation){preview.textContent=e.message;picker.value='';}}finally{if(token===generation)busy=false;}};
+  picker.onchange=async()=>{const file=picker.files[0];if(!file)return;resetAi();pending=null;imageField.value=editing===null?'':(rows?.find(p=>p.id===editing)?.imagen||'');const token=++generation;busy=true;refreshAi();preview.textContent='Procesando fotografía…';try{const photo=await MetooPhotos.process(file);try{photo.fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await photo.thumb.blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');}catch{}if(token!==generation)return;pending=photo;imageField.value=photo.path;showPhoto(photo);}catch(e){if(token===generation){preview.textContent=e.message;picker.value='';}}finally{if(token===generation){busy=false;refreshAi();}}};
   const msg=t=>{$('crudStatus').textContent=t;};
   async function authorized(){ if(!supabaseClient)return null; const {data,error}=await supabaseClient.auth.getUser(); return !error && allowed.includes(data?.user?.id)?data.user.id:null; }
   function init(){undo=null;invalidateBulk();bulk.hidden=true;clearPhoto();photos.clear();rows=JSON.parse(JSON.stringify(PRODUCTOS));retired=[];high=Math.max(typeof METOO_LAST_ID==='number'?METOO_LAST_ID:0,...rows.map(p=>p.id),0);dirty=false;editing=null;$('crudForm').hidden=true;}
@@ -58,13 +155,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('impPreview').onclick=async()=>{if(importing)return;invalidateImport();const epoch=importEpoch;try{const csv=$('impCsv').files[0];if(!csv||csv.size>2*1024*1024)throw Error('Selecciona CSV de hasta 2 MiB.');const files=[...$('impFiles').files];const records=MetooImport.parse(new TextDecoder('utf-8',{fatal:true}).decode(await csv.arrayBuffer()));if(epoch!==importEpoch||!rows)return;const result=MetooImport.validate(records,files,rows.concat(retired),high,normalizeText);$('impResults').textContent=result.errors.length?result.errors.join('\n'):result.items.map(x=>`${x.record.codigo} · ${x.record.nombre} · ${formatCOP(x.record.precio)} · ${x.file.name}`).join('\n');impMsg(`${result.items.length} válidos · ${result.errors.length} con errores · ${result.unused} fotografías sin utilizar.`);if(!result.errors.length){importPlan=result.items;$('impApply').disabled=false;}}catch(e){if(epoch===importEpoch)impMsg(e.message);}};
   $('impApply').onclick=async()=>{if(importing||!importPlan)return;const batch=importPlan,epoch=importEpoch,uid=owner,base=rows,baseHigh=high;if(!confirm(`¿Importar ${batch.length} productos al borrador?`))return;importing=true;for(const id of ['impCsv','impFiles','impPreview','impApply','impClose'])$(id).disabled=true;try{if(await authorized()!==uid)throw Error('Sesión no autorizada.');const staged=[];let bytes=0;for(const photo of photos.values())bytes+=photo.original.size+photo.thumb.blob.size+photo.detail.blob.size;for(const [i,item] of batch.entries()){if(epoch!==importEpoch||rows!==base||owner!==uid)throw Error('Importación cancelada.');impMsg(`Procesando ${i+1}/${batch.length}: ${item.record.codigo}`);const photo=await MetooPhotos.process(item.file);bytes+=photo.original.size+photo.thumb.blob.size+photo.detail.blob.size;if(bytes>450*1024*1024)throw Error('Lote demasiado grande; divide la importación.');staged.push({photo,record:item.record});}if(await authorized()!==uid||epoch!==importEpoch||rows!==base||high!==baseHigh||owner!==uid)throw Error('Sesión o borrador cambió.');for(const {photo,record} of staged){photos.set(photo.path,photo);rows.push({...record,imagen:photo.path,id:++high,disponible:true});}dirty=true;invalidateImport();render();impMsg(`${staged.length} productos importados. Todavía no están publicados.`);}catch(e){impMsg(e.message+' No se agregó ningún producto del lote.');}finally{importing=false;for(const id of ['impCsv','impFiles','impPreview','impClose'])$(id).disabled=false;$('impApply').disabled=true;}};
   let limit=40;
-  function render(){ if(!bulk.hidden)refreshBulk(); const q=normalizeText($('crudSearch').value); const matches=rows.filter(p=>normalizeText([p.id,p.codigo,p.nombre,p.categoria].join(' ')).includes(q)); $('crudList').replaceChildren(); for(const p of matches.slice(0,limit)){const r=document.createElement('div');r.className='crud-row';const t=document.createElement('span');t.textContent=`#${p.id} · ${p.codigo} · ${p.nombre} · ${formatCOP(p.precio)}`;const e=document.createElement('button');e.textContent='Editar';e.onclick=()=>edit(p);const a=document.createElement('button');a.textContent='Archivar';a.onclick=()=>{if(!confirm('¿Retirar del próximo catálogo? El ID no se reutilizará.'))return;retired.push(p);rows=rows.filter(x=>x.id!==p.id);dirty=true;$('crudForm').hidden=true;render();};r.append(t,e,a);$('crudList').append(r);} $('crudMore').hidden=matches.length<=limit; $('crudRetired').replaceChildren(); for(const p of retired){const b=document.createElement('button');b.textContent=`Restaurar #${p.id} ${p.nombre}`;b.onclick=()=>{if(rows.some(x=>normalizeText(x.codigo)===normalizeText(p.codigo))){msg('Código en uso; no se puede restaurar.');return;}rows.push(p);retired=retired.filter(x=>x.id!==p.id);dirty=true;render();};$('crudRetired').append(b);} msg(`${rows.length} productos activos · ${retired.length} retirados · ${dirty?'Cambios en borrador':'Sin cambios'}`); }
-  function edit(p){bulk.hidden=true;invalidateBulk();clearPhoto();editing=p?.id??null; $('crudTitle').textContent=p?`Editar #${p.id}`:`Nuevo producto #${high+1}`;for(const [k] of fields)$('crud_'+k).value=p?.[k]??(k==='seccion'?'jugueteria':k==='precio'?0:'');$('crudForm').hidden=false;if(p?.imagen){const photo=photos.get(p.imagen);if(photo)showPhoto(photo);else{const img=document.createElement('img');img.src=p.imagen.replace(/^img\//,'img-webp/')+'.webp';img.alt='Fotografía actual';img.style.maxWidth='160px';preview.append(img);}}$('crud_codigo').focus();}
-  $('crudOpen').onclick=async()=>{try{const uid=await authorized();if(!uid){alert('Inicia sesión nuevamente.');return;}if(!rows||owner!==uid)init();owner=uid;render();dialog.showModal();}catch{alert('No se pudo verificar la sesión.');}};
+  function render(){ if(!bulk.hidden)refreshBulk(); const q=normalizeText($('crudSearch').value); const matches=rows.filter(p=>normalizeText([p.id,p.codigo,p.nombre,p.categoria].join(' ')).includes(q)); $('crudList').replaceChildren(); for(const p of matches.slice(0,limit)){const r=document.createElement('div');r.className='crud-row';const t=document.createElement('span');t.textContent=`#${p.id} · ${p.codigo} · ${p.nombre} · ${formatCOP(p.precio)}`;const e=document.createElement('button');e.textContent='Editar';e.onclick=()=>edit(p);const a=document.createElement('button');a.textContent='Archivar';a.onclick=()=>{if(!confirm('¿Retirar del próximo catálogo? El ID no se reutilizará.'))return;retired.push(p);rows=rows.filter(x=>x.id!==p.id);dirty=true;clearPhoto();$('crudForm').hidden=true;render();};r.append(t,e,a);$('crudList').append(r);} $('crudMore').hidden=matches.length<=limit; $('crudRetired').replaceChildren(); for(const p of retired){const b=document.createElement('button');b.textContent=`Restaurar #${p.id} ${p.nombre}`;b.onclick=()=>{if(rows.some(x=>normalizeText(x.codigo)===normalizeText(p.codigo))){msg('Código en uso; no se puede restaurar.');return;}rows.push(p);retired=retired.filter(x=>x.id!==p.id);dirty=true;render();};$('crudRetired').append(b);} msg(`${rows.length} productos activos · ${retired.length} retirados · ${dirty?'Cambios en borrador':'Sin cambios'}`); }
+  function edit(p){bulk.hidden=true;invalidateBulk();clearPhoto();editing=p?.id??null; $('crudTitle').textContent=p?`Editar #${p.id}`:`Nuevo producto #${high+1}`;for(const [k] of fields)$('crud_'+k).value=p?.[k]??(k==='seccion'?'jugueteria':k==='precio'?0:'');$('crudForm').hidden=false;updateCategories();refreshAi();if(p?.imagen){const photo=photos.get(p.imagen);if(photo)showPhoto(photo);else{const img=document.createElement('img');img.src=p.imagen.replace(/^img\//,'img-webp/')+'.webp';img.alt='Fotografía actual';img.style.maxWidth='160px';preview.append(img);}}if(p)$('crud_codigo').focus();else picker.focus();}
+  $('crudOpen').onclick=async()=>{try{const uid=await authorized();if(!uid){alert('Inicia sesión nuevamente.');return;}if(!rows||owner!==uid)init();owner=uid;render();dialog.showModal();refreshAi();}catch{alert('No se pudo verificar la sesión.');}};
   $('crudNew').onclick=()=>{if(high>=9995){msg('Rango de IDs agotado.');return;}edit(null);}; $('crudCancel').onclick=()=>{clearPhoto();$('crudForm').hidden=true;}; $('crudClose').onclick=()=>dialog.close(); $('crudSearch').oninput=()=>{limit=40;render();};$('crudMore').onclick=()=>{limit+=40;render();}; $('crudReset').onclick=()=>{if(confirm('¿Descartar todos los cambios del borrador?')){init();render();}};
-  $('crudForm').onsubmit=e=>{e.preventDefault();if(busy){msg('Espera a que termine la fotografía.');return;}const v=Object.fromEntries(fields.map(([k])=>[k,$('crud_'+k).value.trim()]));v.precio=Number(v.precio);if(!v.codigo||!v.nombre||!v.categoria||normalizeText(v.categoria)==='todos'||!Number.isSafeInteger(v.precio)||v.precio<0||!/^img\/[\p{L}\p{N} _./()-]+\.(jpg|jpeg|png|webp)$/iu.test(v.imagen)||v.imagen.split('/').some(x=>!x||x==='.'||x==='..')){msg('Revisa los campos, precio y ruta de imagen.');return;}if(rows.concat(retired).some(p=>p.id!==editing&&normalizeText(p.codigo)===normalizeText(v.codigo))){msg('Código duplicado.');return;}if(editing===null){if(high>=9995)return;rows.push({...v,id:++high,disponible:true});}else{const i=rows.findIndex(p=>p.id===editing);if(i<0)return;rows[i]={...rows[i],...v};}if(pending)photos.set(pending.path,pending);clearPhoto();dirty=true;$('crudForm').hidden=true;render();};
+  $('crudForm').onsubmit=e=>{e.preventDefault();if(busy){msg('Espera a que termine la fotografía.');return;}const v=Object.fromEntries(fields.map(([k])=>[k,$('crud_'+k).value.trim()]));v.precio=Number(v.precio);if(!MetooAI.validateDraft(v)||!v.codigo||!v.nombre||!v.categoria||normalizeText(v.categoria)==='todos'||!Number.isSafeInteger(v.precio)||v.precio<0||!/^img\/[\p{L}\p{N} _./()-]+\.(jpg|jpeg|png|webp)$/iu.test(v.imagen)||v.imagen.split('/').some(x=>!x||x==='.'||x==='..')){msg('Revisa los campos, precio y ruta de imagen.');return;}if(rows.concat(retired).some(p=>p.id!==editing&&normalizeText(p.codigo)===normalizeText(v.codigo))){msg('Código duplicado.');return;}const duplicates=warnDuplicates(v);if(duplicates.length&&!confirm('Posibles duplicados:\n'+duplicates.map(h=>h.product.codigo+' · '+h.product.nombre+' ('+h.reasons.join(', ')+')').join('\n')+'\n¿Guardar de todas formas?'))return;if(editing===null){if(!pending){msg('Selecciona una fotografía nueva.');return;}if(high>=9995)return;rows.push({...v,id:++high,disponible:true});}else{const i=rows.findIndex(p=>p.id===editing);if(i<0)return;rows[i]={...rows[i],...v};}if(pending)photos.set(pending.path,pending);clearPhoto();dirty=true;$('crudForm').hidden=true;render();};
   let publishing=false;
   dialog.addEventListener('cancel',e=>{if(publishing)e.preventDefault();});
+  dialog.addEventListener('close',()=>{if(aiTask){aiTask.abort();aiTask=null;refreshAi();}});
   $('crudPublish').onclick=async()=>{
     if(publishing||busy||importing||!$('crudForm').hidden||!dirty){msg('Guarda o cancela la edición y verifica que haya cambios.');return;}
     if(!confirm('¿Publicar los cambios reales en GitHub y activar Cloudflare Pages?'))return;
