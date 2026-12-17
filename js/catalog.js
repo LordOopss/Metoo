@@ -195,6 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================================================
   const addToCart = (productId) => {
     const numericId = Number(productId);
+    window.MetooAnalytics?.item("add_to_cart", PRODUCTOS.find(p => Number(p.id) === numericId));
     const existing = cart.find((item) => Number(item.id) === numericId);
     if (existing) {
       existing.qty += 1;
@@ -210,6 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const numericId = Number(productId);
     const idx = cart.findIndex((item) => Number(item.id) === numericId);
     if (idx === -1) return;
+    if (delta === 1 || delta === -1) window.MetooAnalytics?.item(delta > 0 ? "add_to_cart" : "remove_from_cart", PRODUCTOS.find(p => Number(p.id) === numericId));
     cart[idx].qty += delta;
     if (cart[idx].qty <= 0) {
       cart.splice(idx, 1);
@@ -443,6 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.classList.add("active");
         btn.setAttribute("aria-pressed", "true");
         currentCategory = cat;
+        window.MetooAnalytics?.category(currentSection, currentCategory);
         syncUrlParams();
         renderProducts(true);
       });
@@ -622,6 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const openModal = (producto, updateUrl = true) => {
     lastFocusedElement = document.activeElement;
     currentModalProduct = producto;
+    window.MetooAnalytics?.item("view_item", producto);
 
     modalImage.alt = producto.nombre;
     modalImage.onerror = () => {
@@ -680,6 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tab.setAttribute("aria-selected", "true");
       currentSection = tab.dataset.section;
       currentCategory = "Todos";
+      window.MetooAnalytics?.category(currentSection, currentCategory);
       syncUrlParams();
       renderCategoryButtons();
       renderProducts(true);
@@ -737,6 +742,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Eventos Modal Producto
+  modalWhatsappBtn.addEventListener("click", () => window.MetooAnalytics?.whatsapp("producto", currentModalProduct));
+  sendCartWhatsappBtn.addEventListener("click", () => { if(cart.length) window.MetooAnalytics?.whatsapp("carrito"); });
   closeModalBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
     if (e.target === modal) closeModal();
