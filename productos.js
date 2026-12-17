@@ -3,7 +3,7 @@ const TIENDA_CONFIG = {
   "nombreTienda": "Metoo Baby"
 };
 const MODELOS_AGOTADOS = [9,23,26,32,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
-const METOO_LAST_ID = 472;
+const METOO_LAST_ID = 480;
 const PRODUCTOS = [
   {
     "id": 1,
@@ -5439,6 +5439,102 @@ const PRODUCTOS = [
     "descripcion": "Muñeca Yasmin con estilo vaquero en tonos celeste y blanco, cabello dorado y accesorios que complementan su look western.",
     "especificaciones": "Bratz / MGA Entertainment; colección Sassy Stampede; personaje Yasmin; vestido celeste y blanco, cinturón, botas y sombrero vaquero; 1 muñeca; edad indicada: 6+ años.",
     "id": 472,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-273",
+    "nombre": "Scruff-a-Luvs Pet Scruffs – Mascota sorpresa morada",
+    "seccion": "jugueteria",
+    "categoria": "Peluches y Bebés",
+    "precio": 120000,
+    "imagen": "img/nuevos/0cfcac85-de16-48be-83cb-d972d2edd8de.jpg",
+    "descripcion": "Rescata una tierna mascota de peluche: al lavarla y secarla descubre su aspecto y cuídala como a tu propia mascota. El transportín morado permite llevarla a todas partes.",
+    "especificaciones": "Línea Scruff-a-Luvs Pet Scruffs; peluche sorpresa que se revela al lavarlo; transportín morado con asa; 4 mascotas posibles de la colección según el empaque; una mascota sorpresa por unidad.",
+    "id": 473,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-274",
+    "nombre": "Mr. Toys DIY Stress Ball – Kit para crear pelotas antiestrés",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 110000,
+    "imagen": "img/nuevos/22112571-6d03-41db-9c4c-2ed9dd54d558.png",
+    "descripcion": "Kit creativo para diseñar pelotas blandas y coloridas con distintos rellenos y efectos visuales. Una actividad manual para mezclar, llenar y decorar juguetes sensoriales.",
+    "especificaciones": "Marca Mr. Toys; kit de elaboración DIY; permite crear 7 o más squishies según el empaque; rellenos y colores variados; producto de juguete, no comestible. Seguir las instrucciones del empaque.",
+    "id": 474,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-275",
+    "nombre": "DIY Cheese Pinch Toy – Kit sensorial de quesitos",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 60000,
+    "imagen": "img/nuevos/c551bae7-f8b6-479a-a900-1c83e7d326f4.png",
+    "descripcion": "Crea juguetes blandos para apretar inspirados en quesitos de colores. Combina moldes y decoraciones para personalizar tus propias figuras sensoriales.",
+    "especificaciones": "Kit DIY Cheese Pinch Toy; hasta 16 diseños según el empaque; temática de queso; figuras para apretar; edad indicada: 8+ años; juguete no comestible.",
+    "id": 475,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-276",
+    "nombre": "Hasbro Furby Vibes – Rose Berry",
+    "seccion": "jugueteria",
+    "categoria": "Mascotas Interactivas",
+    "precio": 200000,
+    "imagen": "img/nuevos/79607878-8d2b-4864-91d0-f8e7f66bfbc4.jpg",
+    "descripcion": "Peluche electrónico rosa con detalles en verde y gafas intercambiables que activan diferentes modos de juego. Interactúa mediante luces, música y juegos.",
+    "especificaciones": "Hasbro Furby Vibes; variante Rose Berry; 3 gafas interactivas; más de 200 experiencias de luces, música y juegos según empaque; edad indicada: 6+ años; funciona con pilas.",
+    "id": 476,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-277",
+    "nombre": "Kid Connection – Camión de bomberos a control remoto",
+    "seccion": "jugueteria",
+    "categoria": "Vehículos y Pistas",
+    "precio": 60000,
+    "imagen": "img/nuevos/e9d16a4d-56c7-4239-8c63-a859d2c21038.jpg",
+    "descripcion": "Camión de bomberos rojo con control remoto sencillo, luces y una escalera móvil. Incluye una figura de bombero para recrear misiones de rescate.",
+    "especificaciones": "Kid Connection; set de 3 piezas: camión, control y figura; control inalámbrico 2,4 GHz; avance y giro en reversa; escalera móvil; luces; utiliza 5 pilas AAA; edad recomendada: 2+ años.",
+    "id": 477,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-278",
+    "nombre": "Bratz x Hello Kitty – Muñeca Yasmin",
+    "seccion": "jugueteria",
+    "categoria": "Muñecas de Moda",
+    "precio": 170000,
+    "imagen": "img/nuevos/92ef36bd-2a10-4876-8da9-581ea872adda.jpg",
+    "descripcion": "Yasmin luce un conjunto inspirado en Hello Kitty con top rojo, jeans amplios y falda estampada. Sus accesorios temáticos completan un look de colección ideal para jugar y exhibir.",
+    "especificaciones": "MGA Entertainment; Bratz x Hello Kitty; personaje Yasmin; referencia 595687; incluye muñeca, top, pantalón, falda, bolso, zapatos, audífonos y soporte de exhibición.",
+    "id": 478,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-279",
+    "nombre": "DIY Animal Pinch Toy – Kit sensorial de animalitos",
+    "seccion": "jugueteria",
+    "categoria": "Masas y Manualidades",
+    "precio": 60000,
+    "imagen": "img/nuevos/1c8a3010-39e2-44e5-b3a5-8d49677d41cf.png",
+    "descripcion": "Crea pequeñas figuras blandas de animales para apretar y decorar. Una actividad manual con diseños de conejitos, ositos, gatos y otras formas de colores.",
+    "especificaciones": "Kit DIY Animal Pinch Toy; hasta 6 diseños según empaque; temática de animales; edad indicada: 8+ años; juguete no comestible.",
+    "id": 479,
+    "disponible": true
+  },
+  {
+    "codigo": "JUG-280",
+    "nombre": "ZURU My Mini Baby Mom & Baby Surprise – Muñeca mamá azul",
+    "seccion": "jugueteria",
+    "categoria": "Bebés y Cuidado",
+    "precio": 220000,
+    "imagen": "img/nuevos/6adbfb84-4711-4dc2-9cfb-bddf5beab644.jpg",
+    "descripcion": "Muñeca mamá con atuendo azul y un bebé sorpresa por descubrir. Incluye accesorios de cuidado para recrear la bienvenida y las rutinas de un recién nacido en juegos de imaginación.",
+    "especificaciones": "ZURU My Mini Baby Mom & Baby Surprise; referencia de línea 17006; muñeca mamá y bebé recién nacido; mantita, babero, pañal y 5 accesorios temáticos según fabricante; sin pilas; edad recomendada: 3+ años.",
+    "id": 480,
     "disponible": true
   }
 ];
