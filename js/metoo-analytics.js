@@ -1,3 +1,4 @@
+// Metoo Analytics 1.1 | Mantiene ID, eventos y preferencias de la versión 1.0.
 (function browser(MID) {
   'use strict';
   const key = 'metoo_analytics_consent_v1';
@@ -65,21 +66,51 @@
     category(section,category){emit('category_select',{metoo_section:safe(section),metoo_category:safe(category)});},
     whatsapp(method,p){emit('whatsapp_click',{metoo_method:method,...(p?{metoo_product_code:safe(p.codigo)}:{})});}
   });
-  let box;
+  // Metoo Analytics 1.1 — centered, accessible consent dialog.
+  let box, heading;
   const show=()=>{
-    if(box){box.hidden=false;return;}
-    box=document.createElement('aside');
-    box.setAttribute('aria-label','Preferencias de estadísticas');
-    box.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:440px;z-index:60;background:#fff;border:1px solid #e9b6c5;border-radius:16px;padding:14px;box-shadow:0 4px 24px #0002;font-size:14px;color:#333';
-    const title=document.createElement('strong'); title.textContent='Privacidad y estadísticas';
-    const info=document.createElement('p'); info.textContent='¿Permites estadísticas de uso con Google Analytics para mejorar la tienda? Puede usar cookies para medir visitas y productos. Es opcional; el catálogo funciona igual si rechazas.';
-    const controls=document.createElement('div'); controls.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
-    for(const [label,yes] of [['Aceptar estadísticas',true],['No permitir',false]]){
-      const b=document.createElement('button');b.type='button';b.textContent=label;
-      b.style.cssText='padding:8px 12px;border:1px solid #c76b89;border-radius:10px;background:'+(yes?'#fce7f3':'#fff')+';color:#861744';
-      b.addEventListener('click',()=>{choice(yes);box.hidden=true;});controls.appendChild(b);
+    if(!box){
+      box=document.createElement('dialog');
+      box.id='metooAnalyticsDialog';
+      box.setAttribute('aria-labelledby','metooAnalyticsTitle');
+      box.setAttribute('aria-describedby','metooAnalyticsInfo');
+      box.style.cssText='position:fixed;inset:0;margin:auto;width:calc(100% - 32px);max-width:440px;max-height:calc(100% - 32px);overflow:auto;box-sizing:border-box;border:1px solid #e9b6c5;border-radius:24px;padding:clamp(18px,5vw,30px);background:#fff;color:#28232a;box-shadow:0 16px 60px #45223736;font-family:inherit;font-size:15px;line-height:1.55;text-align:center;z-index:1000';
+      const css=document.createElement('style');
+      css.textContent='#metooAnalyticsDialog::backdrop{background:rgba(51,31,42,.44)} #metooAnalyticsDialog button:focus-visible{outline:3px solid #9d174d;outline-offset:3px}';
+      document.head.appendChild(css);
+      const mark=document.createElement('div');
+      mark.setAttribute('aria-hidden','true');mark.textContent='M';
+      mark.style.cssText='display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 12px;background:#fde8e9;color:#9d174d;font-size:25px;font-weight:800;border-radius:50%';
+      heading=document.createElement('h2');
+      heading.id='metooAnalyticsTitle';heading.tabIndex=-1;
+      heading.textContent='¡Bienvenido a Metoo Baby!';
+      heading.style.cssText='font-size:clamp(20px,5vw,24px);font-weight:800;color:#831843;margin:0 0 8px;line-height:1.25';
+      const info=document.createElement('p');
+      info.id='metooAnalyticsInfo';
+      info.textContent='¿Nos permites conocer qué productos interesan más a nuestros clientes? Usamos Google Analytics y sus cookies para medir visitas e interacciones y mejorar nuestro catálogo.';
+      info.style.cssText='margin:12px 0 16px;color:#49424a';
+      const controls=document.createElement('div');
+      controls.style.cssText='display:grid;grid-template-columns:1fr;gap:10px';
+      for(const [label,yes] of [['Aceptar estadísticas',true],['Continuar sin estadísticas',false]]){
+        const b=document.createElement('button');b.type='button';b.textContent=label;
+        // Equal-sized, equally visible choices; neither is selected by default.
+        b.style.cssText='width:100%;min-height:48px;padding:10px 14px;border:1px solid #c76b89;border-radius:12px;background:#fce7f3;color:#831843;font:inherit;font-weight:700;cursor:pointer';
+        b.addEventListener('click',()=>{
+          choice(yes);
+          if(typeof box.close==='function'&&box.open)box.close();else box.removeAttribute('open');
+        });
+        controls.appendChild(b);
+      }
+      const note=document.createElement('p');
+      note.style.cssText='font-size:12px;color:#5d5660;margin:14px 0 0';
+      note.textContent='Es opcional. Puedes comprar de la misma forma sin aceptar y cambiar tu decisión desde Privacidad y estadísticas, al pie de la página.';
+      box.append(mark,heading,info,controls,note);document.body.appendChild(box);
     }
-    box.append(title,info,controls);document.body.appendChild(box);
+    if(box.open)return;
+    if(typeof box.showModal==='function'){
+      try{box.showModal();}catch{box.setAttribute('open','');}
+    }else box.setAttribute('open','');
+    heading.focus();
   };
   if(!hostnameOK)return;
   document.addEventListener('DOMContentLoaded',()=>{
