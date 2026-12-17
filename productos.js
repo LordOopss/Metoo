@@ -2,7 +2,7 @@ const TIENDA_CONFIG = {
   "whatsappNumero": "573006730679",
   "nombreTienda": "Metoo Baby"
 };
-const MODELOS_AGOTADOS = [9,23,26,32,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
+const MODELOS_AGOTADOS = [9,23,26,27,32,159,166,167,168,172,180,183,184,188,189,192,199,201,202,207,208,209,212,224,231,232,265,266,272,283,306,311,312,315,316,340,341,342,348,351,352,360,362,364,365,367,376,377,387,401,407,408];
 const METOO_LAST_ID = 480;
 const PRODUCTOS = [
   {
@@ -324,7 +324,7 @@ const PRODUCTOS = [
     "nombre": "Bebé Reborn Modelo #027",
     "categoria": "33 cm • Funcional",
     "precio": 1100000,
-    "disponible": true,
+    "disponible": false,
     "imagen": "img/13_pulgadas/027_modelo_027.jpg",
     "descripcion": "Bebé en silicona platino súper flexible, muy parecido a un bebé real. Modelo funcional: se le da agua y hace chichí.",
     "especificaciones": "33 cm • Silicona platino funcional (toma agua y hace chichí)"
@@ -1943,7 +1943,7 @@ const PRODUCTOS = [
     "codigo": "JUG-006",
     "nombre": "Little Live Pets My Really Real Puppy Patches the Beagle",
     "categoria": "Mascotas Interactivas",
-    "precio": 0,
+    "precio": 325000,
     "disponible": true,
     "imagen": "img/Catalogo_1/006_Little_Live_Pets_My_Really_Real_Puppy_Patches_the_Beagle.png",
     "descripcion": "Cachorro beagle interactivo de peluche suave con más de 60 sonidos y reacciones, ojos que parpadean y biberón.",
