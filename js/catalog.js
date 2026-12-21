@@ -422,7 +422,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }, true);
 
   const renderCategoryButtons = () => {
-    const categorias = SECCIONES_CONFIG[currentSection] || ["Todos"];
+    const baseCategorias = SECCIONES_CONFIG[currentSection] || ["Todos"];
+    const categorias = currentSection === "munecas"
+      ? ["Todos", ...baseCategorias.filter(c => c !== "Todos")
+          .sort((a, b) => materialRank(a) - materialRank(b))]
+      : baseCategorias;
     const totalEnSeccion = PRODUCTOS.filter((p) => p.seccion === currentSection).length;
 
     categoryFilters.innerHTML = "";
@@ -456,8 +460,20 @@ document.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(updateCategoryArrows);
   };
 
+  const materialRank = (categoria) => {
+    const material = normalizeText(categoria);
+    if (material.includes("vinilo")) return 0;
+    if (material.includes("silicona")) return 1;
+    return 2;
+  };
+
   const sortProducts = (list) => {
-    if (sortBy === "default") return list;
+    if (sortBy === "default") {
+      return currentSection === "munecas"
+        ? [...list].sort((a, b) =>
+            materialRank(a.categoria) - materialRank(b.categoria))
+        : list;
+    }
     const copy = [...list];
 
     if (sortBy === "price-asc") {
